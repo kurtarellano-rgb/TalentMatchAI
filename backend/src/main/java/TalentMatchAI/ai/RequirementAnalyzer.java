@@ -14,16 +14,16 @@ import java.util.Set;
 public class RequirementAnalyzer {
 
     private final PromptBuilder promptBuilder;
-    private final GeminiService geminiService;
+    private final AiService aiService;
     private final AiResponseParser responseParser;
 
-    public RequirementAnalyzer(
-            PromptBuilder promptBuilder,
-            GeminiService geminiService,
-            AiResponseParser responseParser) {
+public RequirementAnalyzer(
+        PromptBuilder promptBuilder,
+        AiService aiService,
+        AiResponseParser responseParser) {
 
         this.promptBuilder = promptBuilder;
-        this.geminiService = geminiService;
+        this.aiService = aiService;
         this.responseParser = responseParser;
     }
 
@@ -42,8 +42,7 @@ public class RequirementAnalyzer {
         String prompt =
                 promptBuilder.buildRequirementPrompt(request);
 
-        String response =
-                geminiService.generateResponse(prompt);
+        String response = aiService.generateResponse(prompt);
 
         RequirementAnalysisResponse result =
                 responseParser.parseRequirementResponse(response);

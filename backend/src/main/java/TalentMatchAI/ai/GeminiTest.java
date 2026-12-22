@@ -9,9 +9,9 @@ import TalentMatchAI.ai.dto.JobRequirement;
 import TalentMatchAI.ai.dto.CriterionEvaluation;
 
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.stereotype.Component;
+// import org.springframework.stereotype.Component;
 
-@Component
+// @Component
 public class GeminiTest implements CommandLineRunner {
 
     private final PromptBuilder promptBuilder;

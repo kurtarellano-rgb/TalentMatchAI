@@ -40,3 +40,8 @@ coverage/
 # Cache
 .cache/
 .temp/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example

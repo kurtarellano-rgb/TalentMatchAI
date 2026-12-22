@@ -1,4 +1,3 @@
-
 package TalentMatchAI.ai;
 
 import TalentMatchAI.ai.dto.JobRequirement;
@@ -15,16 +14,16 @@ import java.util.Set;
 public class ResumeAnalyzer {
 
     private final PromptBuilder promptBuilder;
-    private final GeminiService geminiService;
+    private final AiService aiService;
     private final AiResponseParser responseParser;
 
     public ResumeAnalyzer(
             PromptBuilder promptBuilder,
-            GeminiService geminiService,
+            AiService aiService,
             AiResponseParser responseParser) {
 
         this.promptBuilder = promptBuilder;
-        this.geminiService = geminiService;
+        this.aiService = aiService;
         this.responseParser = responseParser;
     }
 
@@ -36,8 +35,7 @@ public class ResumeAnalyzer {
         String prompt =
                 promptBuilder.buildResumePrompt(request);
 
-        String response =
-                geminiService.generateResponse(prompt);
+        String response = aiService.generateResponse(prompt);
 
         ResumeAnalysisResponse result =
                 responseParser.parseResumeResponse(response);

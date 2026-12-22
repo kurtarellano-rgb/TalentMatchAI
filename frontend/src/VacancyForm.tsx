@@ -1,5 +1,12 @@
+import { useEffect, useMemo, useState } from 'react';
 
-import { useMemo, useState } from 'react';
+import { organizationApi } from './api/organizationApi';
+
+import type {
+  BusinessUnitResponse,
+  ProjectResponse,
+} from './types/organization';
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -57,17 +64,6 @@ const directory = {
     'Juan Reyes',
     'Patricia Garcia',
     'Miguel Ramos',
-  ],
-  projects: [
-    'Sample Project Here',
-    'Enterprise Web Platform',
-    'Mobile Application Modernization',
-  ],
-  businessUnits: [
-    'Dev-X',
-    'Application Development',
-    'Quality Assurance',
-    'IT Operations',
   ],
   positions: [
     'JavaScript Developer / Programmer',
@@ -560,10 +556,21 @@ export default function VacancyForm({ onCancel }: Props) {
     personToReplace: '',
     locations: [] as string[],
     otherLocations: [] as string[],
+    businessUnitId: '',
+    projectId: '',
     projectName: '',
     businessUnit: '',
     projectDescription: '',
   });
+
+  const [businessUnits, setBusinessUnits] = useState<BusinessUnitResponse[]>([]);
+  const [projects, setProjects] = useState<ProjectResponse[]>([]);
+  const [loadingBusinessUnits, setLoadingBusinessUnits] = useState(true);
+  const [loadingProjects, setLoadingProjects] = useState(false);
+  const [businessUnitError, setBusinessUnitError] = useState('');
+  const [projectError, setProjectError] = useState('');
+  const [unitRetry, setUnitRetry] = useState(0);
+  const [projectRetry, setProjectRetry] = useState(0);
 
   const [resource, setResource] = useState({
     title: '',
@@ -617,6 +624,87 @@ export default function VacancyForm({ onCancel }: Props) {
   });
 
   const [rrfFile, setRrfFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadingBusinessUnits(true);
+    setBusinessUnitError('');
+
+    organizationApi.getBusinessUnits(true, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setBusinessUnits(data);
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setBusinessUnits([]);
+        setBusinessUnitError(error instanceof Error
+          ? error.message : 'Unable to load business units.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingBusinessUnits(false);
+      });
+
+    return () => controller.abort();
+  }, [unitRetry]);
+
+  useEffect(() => {
+    const businessUnitId = request.businessUnitId;
+    if (!businessUnitId) {
+      setProjects([]);
+      setProjectError('');
+      setLoadingProjects(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setProjects([]);
+    setLoadingProjects(true);
+    setProjectError('');
+
+    organizationApi.getProjects(businessUnitId, true, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) setProjects(data);
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setProjects([]);
+        setProjectError(error instanceof Error
+          ? error.message : 'Unable to load projects.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingProjects(false);
+      });
+
+    return () => controller.abort();
+  }, [request.businessUnitId, projectRetry]);
+
+  const handleBusinessUnitChange = (id: string) => {
+    if (id === request.businessUnitId) return;
+    const selectedUnit = businessUnits.find((unit) => unit.id === id);
+    setProjects([]);
+    setProjectError('');
+    setLoadingProjects(Boolean(selectedUnit));
+    setRequest((prev) => ({
+      ...prev,
+      businessUnitId: selectedUnit?.id ?? '',
+      businessUnit: selectedUnit?.name ?? '',
+      projectId: '',
+      projectName: '',
+      projectDescription: '',
+    }));
+  };
+
+  const handleProjectChange = (id: string) => {
+    const selectedProject = projects.find((project) =>
+      project.id === id && project.businessUnitId === request.businessUnitId,
+    );
+    setRequest((prev) => ({
+      ...prev,
+      projectId: selectedProject?.id ?? '',
+      projectName: selectedProject?.name ?? '',
+      projectDescription: selectedProject?.description ?? '',
+    }));
+  };
 
   const updateRequest = (
     key: string,
@@ -680,8 +768,17 @@ export default function VacancyForm({ onCancel }: Props) {
         !request.requestDate ||
         !request.engagement ||
         !request.sourcing ||
-        !request.projectName.trim() ||
-        !request.businessUnit.trim()
+        loadingBusinessUnits ||
+        loadingProjects ||
+        Boolean(businessUnitError) ||
+        Boolean(projectError) ||
+        !request.businessUnitId ||
+        !request.projectId ||
+        !businessUnits.some((unit) => unit.id === request.businessUnitId) ||
+        !projects.some((project) =>
+          project.id === request.projectId &&
+          project.businessUnitId === request.businessUnitId,
+        )
       )
     ) {
       return 'Complete the required request information before continuing.';
@@ -973,21 +1070,63 @@ export default function VacancyForm({ onCancel }: Props) {
               />
             )}
 
-            <SearchField
-              label="Project Name *"
-              value={request.projectName}
-              onChange={(v) => updateRequest('projectName', v)}
-              options={directory.projects}
-              required
-            />
+            <label className="vf-field">
+              <span>Business Unit<b className="vf-required"> *</b></span>
+              <select
+                value={request.businessUnitId}
+                onChange={(e) => handleBusinessUnitChange(e.target.value)}
+                disabled={loadingBusinessUnits || Boolean(businessUnitError)}
+                required
+              >
+                <option value="">
+                  {loadingBusinessUnits ? 'Loading business units...'
+                    : businessUnitError ? 'Unable to load business units'
+                    : businessUnits.length === 0 ? 'No active business units available'
+                    : 'Select business unit'}
+                </option>
+                {businessUnits.map((unit) => (
+                  <option key={unit.id} value={unit.id}>
+                    {unit.code} — {unit.name}
+                  </option>
+                ))}
+              </select>
+              {businessUnitError && <small role="alert">{businessUnitError}</small>}
+            </label>
+            {businessUnitError && (
+              <button type="button" className="vf-add"
+                onClick={() => setUnitRetry((n) => n + 1)}>
+                Retry business units
+              </button>
+            )}
 
-            <SearchField
-              label="Business Unit *"
-              value={request.businessUnit}
-              onChange={(v) => updateRequest('businessUnit', v)}
-              options={directory.businessUnits}
-              required
-            />
+            <label className="vf-field">
+              <span>Project Name<b className="vf-required"> *</b></span>
+              <select
+                value={request.projectId}
+                onChange={(e) => handleProjectChange(e.target.value)}
+                disabled={!request.businessUnitId || loadingProjects || Boolean(projectError)}
+                required
+              >
+                <option value="">
+                  {!request.businessUnitId ? 'Select a business unit first'
+                    : loadingProjects ? 'Loading projects...'
+                    : projectError ? 'Unable to load projects'
+                    : projects.length === 0 ? 'No active projects available'
+                    : 'Select project'}
+                </option>
+                {projects.filter((project) => project.businessUnitId === request.businessUnitId)
+                  .map((project) => (
+                    <option key={project.id} value={project.id}>{project.name}</option>
+                  ))}
+              </select>
+              {projectError && <small role="alert">{projectError}</small>}
+            </label>
+            {projectError && (
+              <button type="button" className="vf-add"
+                onClick={() => setProjectRetry((n) => n + 1)}>
+                Retry projects
+              </button>
+            )}
 
             <TextArea
               label="Project Description"
@@ -1435,9 +1574,9 @@ export default function VacancyForm({ onCancel }: Props) {
         </div>
 
         <p className="vf-disclaimer">
-          Prototype only — data remains in page state. Employee
-          suggestions are sample values, not a live employee directory.
-          File selection is local only; backend storage, authentication,
+          Business units and projects are retrieved from the backend. Other form
+          data remains in page state. Employee suggestions are sample values.
+          RRF file selection is local only; requisition storage, authentication,
           role-based permissions, and approval routing are not connected.
         </p>
       </section>
