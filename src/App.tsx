@@ -5,7 +5,7 @@ import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness,
   Check, CheckCircle2, ChevronDown, CircleHelp, Clock3, Eye,
   FileSearch, FileUp, Home, List, Menu, Plus, Search, Settings,
-  Sparkles, Users, X, Zap, ChartNoAxesColumnIncreasing,
+  Sparkles, Users, X, Zap, ChartNoAxesColumnIncreasing, Info, Filter,
 } from 'lucide-react';
 
 type Page =
@@ -431,20 +431,21 @@ function SummaryRow({
 }
 
 type ApplicationRecord = {
-  id: string; applicantId: string; name: string; email: string; vacancy: string;
-  businessUnit: string; location: string; experience: string; skills: string[];
-  match: number | null; screening: string; status: string; applied: string;
+  id: string; applicantId: string; name: string; firstName: string; lastName: string;
+  email: string; vacancy: string; businessUnit: string; location: string; branch: string;
+  experience: string; yearsExperience: number; skills: string[]; match: number | null;
+  screening: string; status: string; applied: string; appliedSort: string; duplicate: boolean;
 };
 
 const applicationRecords: ApplicationRecord[] = [
-  { id: 'APP-2026-0148', applicantId: 'CAN-0091', name: 'Miguel Santos', email: 'miguel.santos@example.com', vacancy: 'Backend Developer', businessUnit: 'Technology', location: 'Cebu', experience: '4 years', skills: ['Java', 'Spring Boot', 'PostgreSQL', 'REST API'], match: 94, screening: 'Completed', status: 'For HR Review', applied: '18 Dec 2026' },
-  { id: 'APP-2026-0147', applicantId: 'CAN-0088', name: 'Angela Reyes', email: 'angela.reyes@example.com', vacancy: 'Software QA Engineer', businessUnit: 'Quality Engineering', location: 'Cebu', experience: '3 years', skills: ['Selenium', 'Postman', 'SQL', 'Test Automation'], match: 88, screening: 'Completed', status: 'Under Review', applied: '17 Dec 2026' },
-  { id: 'APP-2026-0146', applicantId: 'CAN-0094', name: 'Carlo Mendoza', email: 'carlo.mendoza@example.com', vacancy: 'JavaScript Developer', businessUnit: 'Digital Solutions', location: 'Makati', experience: '2 years', skills: ['JavaScript', 'React', 'HTML', 'CSS'], match: 76, screening: 'Completed', status: 'For HR Review', applied: '17 Dec 2026' },
-  { id: 'APP-2026-0145', applicantId: 'CAN-0082', name: 'Patricia Garcia', email: 'patricia.garcia@example.com', vacancy: 'Business Analyst', businessUnit: 'Business Solutions', location: 'Makati', experience: '5 years', skills: ['Requirements Analysis', ' process Mapping', 'SQL'], match: null, screening: 'Not Started', status: 'New', applied: '16 Dec 2026' },
-  { id: 'APP-2026-0144', applicantId: 'CAN-0079', name: 'Mark Villanueva', email: 'mark.villanueva@example.com', vacancy: 'Technical Support Engineer', businessUnit: 'IT Operations', location: 'Cebu', experience: '3 years', skills: ['Windows', 'Microsoft 365', 'Networking'], match: 82, screening: 'Completed', status: 'Shortlisted', applied: '15 Dec 2026' },
-  { id: 'APP-2026-0143', applicantId: 'CAN-0091', name: 'Miguel Santos', email: 'miguel.santos@example.com', vacancy: 'JavaScript Developer', businessUnit: 'Digital Solutions', location: 'Makati', experience: '4 years', skills: ['JavaScript', 'React', 'Node.js', 'REST API'], match: 89, screening: 'Completed', status: 'Under Review', applied: '12 Dec 2026' },
-  { id: 'APP-2026-0142', applicantId: 'CAN-0075', name: 'Danica Flores', email: 'danica.flores@example.com', vacancy: 'Software QA Engineer', businessUnit: 'Quality Engineering', location: 'Cebu', experience: '2 years', skills: ['Manual Testing', 'Jira', 'SQL'], match: 68, screening: 'Requires Review', status: 'For HR Review', applied: '11 Dec 2026' },
-  { id: 'APP-2026-0141', applicantId: 'CAN-0068', name: 'Rafael Lim', email: 'rafael.lim@example.com', vacancy: 'Backend Developer', businessUnit: 'Technology', location: 'Makati', experience: '6 years', skills: ['Java', 'Microservices', 'Docker', 'AWS'], match: 96, screening: 'Completed', status: 'Shortlisted', applied: '10 Dec 2026' },
+  { id: 'APP-2026-0148', applicantId: 'CAN-0091', name: 'Miguel Santos', firstName: 'Miguel', lastName: 'Santos', email: 'miguel.santos@example.com', vacancy: 'Backend Developer', businessUnit: 'Technology', location: 'Cebu City', branch: 'Cebu IT Park', experience: '4 years', yearsExperience: 4, skills: ['Java', 'Spring Boot', 'PostgreSQL', 'REST API'], match: 94, screening: 'Completed', status: 'Under Review', applied: '18 Dec 2026', appliedSort: '2026-12-18', duplicate: false },
+  { id: 'APP-2026-0147', applicantId: 'CAN-0088', name: 'Angela Reyes', firstName: 'Angela', lastName: 'Reyes', email: 'angela.reyes@example.com', vacancy: 'Software QA Engineer', businessUnit: 'Quality Engineering', location: 'Mandaue City', branch: 'Cebu Business Park', experience: '3 years', yearsExperience: 3, skills: ['Selenium', 'Postman', 'SQL', 'Test Automation'], match: 88, screening: 'Completed', status: 'Shortlisted', applied: '17 Dec 2026', appliedSort: '2026-12-17', duplicate: false },
+  { id: 'APP-2026-0146', applicantId: 'CAN-0094', name: 'Carlo Mendoza', firstName: 'Carlo', lastName: 'Mendoza', email: 'carlo.mendoza@example.com', vacancy: 'JavaScript Developer', businessUnit: 'Digital Solutions', location: 'Makati City', branch: 'GT Tower', experience: '2 years', yearsExperience: 2, skills: ['JavaScript', 'React', 'HTML', 'CSS'], match: 76, screening: 'Completed', status: 'For HR Review', applied: '17 Dec 2026', appliedSort: '2026-12-17', duplicate: false },
+  { id: 'APP-2026-0145', applicantId: 'CAN-0082', name: 'Patricia Garcia', firstName: 'Patricia', lastName: 'Garcia', email: 'patricia.garcia@example.com', vacancy: 'Business Analyst', businessUnit: 'Business Solutions', location: 'Makati City', branch: 'GT Tower', experience: '5 years', yearsExperience: 5, skills: ['Requirements Analysis', 'Process Mapping', 'SQL'], match: null, screening: 'Not Started', status: 'New', applied: '16 Dec 2026', appliedSort: '2026-12-16', duplicate: false },
+  { id: 'APP-2026-0144', applicantId: 'CAN-0079', name: 'Mark Villanueva', firstName: 'Mark', lastName: 'Villanueva', email: 'mark.villanueva@example.com', vacancy: 'Technical Support Engineer', businessUnit: 'IT Operations', location: 'Cebu City', branch: 'Cebu IT Park', experience: '3 years', yearsExperience: 3, skills: ['Windows', 'Microsoft 365', 'Networking'], match: 82, screening: 'Completed', status: 'Shortlisted', applied: '15 Dec 2026', appliedSort: '2026-12-15', duplicate: false },
+  { id: 'APP-2026-0143', applicantId: 'CAN-0091', name: 'Miguel Santos', firstName: 'Miguel', lastName: 'Santos', email: 'miguel.santos@example.com', vacancy: 'JavaScript Developer', businessUnit: 'Digital Solutions', location: 'Cebu City', branch: 'Cebu IT Park', experience: '4 years', yearsExperience: 4, skills: ['JavaScript', 'React', 'Node.js', 'REST API'], match: 89, screening: 'Completed', status: 'Under Review', applied: '12 Dec 2026', appliedSort: '2026-12-12', duplicate: false },
+  { id: 'APP-2026-0142', applicantId: 'CAN-0075', name: 'Danica Flores', firstName: 'Danica', lastName: 'Flores', email: 'danica.flores@example.com', vacancy: 'Software QA Engineer', businessUnit: 'Quality Engineering', location: 'Cebu City', branch: 'Cebu Business Park', experience: '2 years', yearsExperience: 2, skills: ['Manual Testing', 'Jira', 'SQL'], match: 68, screening: 'Requires Review', status: 'New', applied: '11 Dec 2026', appliedSort: '2026-12-11', duplicate: false },
+  { id: 'APP-2026-0141', applicantId: 'CAN-0068', name: 'Rafael Lim', firstName: 'Rafael', lastName: 'Lim', email: 'rafael.lim@example.com', vacancy: 'Backend Developer', businessUnit: 'Technology', location: 'Makati City', branch: 'GT Tower', experience: '6 years', yearsExperience: 6, skills: ['Java', 'Microservices', 'Docker', 'AWS'], match: 96, screening: 'Completed', status: 'Shortlisted', applied: '10 Dec 2026', appliedSort: '2026-12-10', duplicate: false },
 ];
 
 const vacancyOptions = [
@@ -454,6 +455,10 @@ const vacancyOptions = [
   'Business Analyst — Business Solutions (Makati)',
   'Technical Support Engineer — IT Operations (Cebu)',
 ];
+
+function HelpTip({ text }: { text: string }) {
+  return <span className="help-tip" tabIndex={0} aria-label={text}><Info size={14} /><span className="help-tip-popover" role="tooltip">{text}</span></span>;
+}
 
 function PagePlaceholder({
   page, query, setQuery, onAction, onCreateVacancy,
@@ -469,20 +474,65 @@ function PagePlaceholder({
   const [uploadVacancy, setUploadVacancy] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [uploadReviewed, setUploadReviewed] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [sortBy, setSortBy] = useState('lastName-asc');
+  const [branchFilter, setBranchFilter] = useState('All branches');
+  const [cityFilter, setCityFilter] = useState('All cities');
+  const [businessFilter, setBusinessFilter] = useState('All business units');
+  const [minExperience, setMinExperience] = useState('');
+  const [maxExperience, setMaxExperience] = useState('');
+  const [skillFilter, setSkillFilter] = useState('');
+  const [minMatch, setMinMatch] = useState('');
+  const [maxMatch, setMaxMatch] = useState('');
   const isVacancies = page === 'Job Vacancies';
   const isScreening = page === 'AI Screening';
   const isApplicants = page === 'Applicants';
   const isApplicantDatabase = isApplicants && applicantView === 'database';
 
+  const matchesAdvanced = (a: ApplicationRecord) => {
+    const minExp = minExperience === '' ? 0 : Number(minExperience);
+    const maxExp = maxExperience === '' ? Number.POSITIVE_INFINITY : Number(maxExperience);
+    const minScore = minMatch === '' ? 0 : Number(minMatch);
+    const maxScore = maxMatch === '' ? 100 : Number(maxMatch);
+    const match = a.match;
+    return a.yearsExperience >= minExp && a.yearsExperience <= maxExp
+      && (branchFilter === 'All branches' || a.branch === branchFilter)
+      && (cityFilter === 'All cities' || a.location === cityFilter)
+      && (businessFilter === 'All business units' || a.businessUnit === businessFilter)
+      && (!skillFilter.trim() || a.skills.some(s => s.toLowerCase().includes(skillFilter.toLowerCase())))
+      && (match === null ? minMatch === '' && maxMatch === '' : match >= minScore && match <= maxScore)
+      ;
+  };
+
   const filteredApplications = applicationRecords.filter(a => {
-    const matchesQuery = [a.name, a.email, a.vacancy, a.businessUnit, a.location, a.skills.join(' '), a.id].join(' ').toLowerCase().includes(query.toLowerCase());
-    const matchesStatus = filter === 'All' || (filter === 'Screened' ? a.screening === 'Completed' : filter === 'Not Screened' ? a.screening === 'Not Started' : filter === 'Requires Review' ? a.screening === 'Requires Review' : a.status === filter);
+    const matchesQuery = [a.name, a.email, a.vacancy, a.businessUnit, a.location, a.branch, a.skills.join(' '), a.id].join(' ').toLowerCase().includes(query.toLowerCase());
+    const matchesStatus = filter === 'All' || (filter === 'Screening: Completed' ? a.screening === 'Completed' : filter === 'Screening: Not Started' ? a.screening === 'Not Started' : filter === 'Screening: Requires Review' ? a.screening === 'Requires Review' : a.status === filter);
     const matchesVacancy = vacancyFilter === 'All vacancies' || a.vacancy === vacancyFilter;
-    return matchesQuery && matchesStatus && matchesVacancy;
+    return matchesQuery && matchesStatus && matchesVacancy && matchesAdvanced(a);
+  }).sort((a, b) => {
+    const [key, direction] = sortBy.split('-');
+    const multiplier = direction === 'desc' ? -1 : 1;
+    if (key === 'experience' || key === 'match') return ((key === 'experience' ? a.yearsExperience - b.yearsExperience : (a.match ?? -1) - (b.match ?? -1)) * multiplier);
+    if (key === 'applied') return a.appliedSort.localeCompare(b.appliedSort) * multiplier;
+    const av = key === 'firstName' ? a.firstName : key === 'location' ? a.branch : a.lastName;
+    const bv = key === 'firstName' ? b.firstName : key === 'location' ? b.branch : b.lastName;
+    return av.localeCompare(bv) * multiplier;
   });
-  const profiles = Array.from(new Map(applicationRecords.map(a => [a.applicantId, a])).values()).filter(a => [a.name, a.email, a.skills.join(' '), a.location].join(' ').toLowerCase().includes(query.toLowerCase()));
+
+  const profiles = Array.from(new Map(applicationRecords.map(a => [a.applicantId, a])).values()).filter(a => {
+    const matchesQuery = [a.name, a.email, a.skills.join(' '), a.location, a.branch].join(' ').toLowerCase().includes(query.toLowerCase());
+    const matchesStatus = filter === 'All' || (filter === 'Multiple applications' && applicationRecords.filter(x => x.applicantId === a.applicantId).length > 1);
+    return matchesQuery && matchesStatus && matchesAdvanced(a);
+  }).sort((a, b) => {
+    const [key, direction] = sortBy.split('-'); const m = direction === 'desc' ? -1 : 1;
+    if (key === 'experience') return (a.yearsExperience - b.yearsExperience) * m;
+    if (key === 'location') return a.branch.localeCompare(b.branch) * m;
+    if (key === 'firstName') return a.firstName.localeCompare(b.firstName) * m;
+    return a.lastName.localeCompare(b.lastName) * m;
+  });
 
   const statusClass = (status: string) => status.toLowerCase().includes('short') ? 'shortlisted' : status.toLowerCase().includes('review') ? 'review' : status.toLowerCase().includes('new') ? 'new' : 'active-status';
+  const resetAdvanced = () => { setBranchFilter('All branches'); setCityFilter('All cities'); setBusinessFilter('All business units'); setMinExperience(''); setMaxExperience(''); setSkillFilter(''); setMinMatch(''); setMaxMatch(''); };
 
   return (
     <div className="placeholder-page">
@@ -493,21 +543,34 @@ function PagePlaceholder({
 
       {isApplicants && <div className="applicant-kpis">
         <div><span>Total applications</span><strong>8</strong><small>Across 5 vacancies</small></div>
-        <div><span>For HR review</span><strong>3</strong><small>Require recruiter attention</small></div>
-        <div><span>Screened</span><strong>7</strong><small>AI screening completed or flagged</small></div>
-        <div><span>Unique applicants</span><strong>7</strong><small>One profile has 2 applications</small></div>
+        <div><span>For HR review</span><strong>2</strong><small>Recruiter attention needed</small></div>
+        <div><span>Screening completed</span><strong>6</strong><small>Completed successfully</small></div>
+        <div><span>Unique applicants</span><strong>7</strong><small>One person has multiple applications</small></div>
       </div>}
 
       <div className="page-toolbar applicant-toolbar">
-        <div className="search-box"><Search size={18} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder={isVacancies ? 'Search vacancies...' : isApplicantDatabase ? 'Search by name, email, or skill...' : isApplicants ? 'Search applicant, vacancy, skill, or application ID...' : 'Search records...'} /></div>
+        <div className="search-box"><Search size={18} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder={isVacancies ? 'Search vacancies...' : isApplicantDatabase ? 'Search name, email, skill, or branch...' : isApplicants ? 'Search applicant, vacancy, skill, branch, or application ID...' : 'Search records...'} /></div>
         <div className="toolbar-actions">
           {isApplicants && !isApplicantDatabase && <select aria-label="Filter by vacancy" value={vacancyFilter} onChange={e => setVacancyFilter(e.target.value)}><option>All vacancies</option>{[...new Set(applicationRecords.map(a => a.vacancy))].map(v => <option key={v}>{v}</option>)}</select>}
-          <select aria-label="Filter records" value={filter} onChange={e => setFilter(e.target.value)}>
-            <option>All</option>{isApplicants ? <><option>New</option><option>Under Review</option><option>For HR Review</option><option>Shortlisted</option><option>Screened</option><option>Not Screened</option><option>Requires Review</option></> : <><option>In Progress</option><option>For Review</option><option>Completed</option></>}
-          </select>
+          {isApplicants && <select aria-label="Sort applicants" value={sortBy} onChange={e => setSortBy(e.target.value)}><option value="lastName-asc">Last name: A–Z</option><option value="lastName-desc">Last name: Z–A</option><option value="firstName-asc">First name: A–Z</option><option value="firstName-desc">First name: Z–A</option><option value="location-asc">Branch: A–Z</option><option value="location-desc">Branch: Z–A</option><option value="experience-desc">Experience: Highest first</option><option value="experience-asc">Experience: Lowest first</option><option value="match-desc">Vacancy match: Highest first</option><option value="match-asc">Vacancy match: Lowest first</option><option value="applied-desc">Application date: Newest first</option><option value="applied-asc">Application date: Oldest first</option></select>}
+          <select aria-label="Filter records" value={filter} onChange={e => setFilter(e.target.value)}><option>All</option>{isApplicants ? (isApplicantDatabase ? <option>Multiple applications</option> : <><option>New</option><option>Under Review</option><option>For HR Review</option><option>Shortlisted</option><option>On Hold</option><option>Not Selected</option><option>Withdrawn</option><option>Screening: Completed</option><option>Screening: Not Started</option><option>Screening: Requires Review</option></>) : <><option>In Progress</option><option>For Review</option><option>Completed</option></>}</select>
+          <button className="secondary-button advanced-filter-button" onClick={() => setAdvancedOpen(!advancedOpen)} aria-expanded={advancedOpen}><Filter size={16}/>{advancedOpen ? 'Hide filters' : 'Advanced filters'}</button>
           <button className="primary-button" onClick={() => isVacancies ? onCreateVacancy() : isApplicants ? (setUploadOpen(true), setUploadReviewed(false)) : onAction(isScreening ? 'Start Screening' : 'Upload Resumes')}><Plus size={17} />{isVacancies ? 'Create Vacancy' : isApplicants ? 'Upload Resumes' : isScreening ? 'Start Screening' : 'Upload Resumes'}</button>
         </div>
       </div>
+
+      {isApplicants && advancedOpen && <section className="advanced-filter-panel" aria-label="Advanced applicant filters">
+        <div className="advanced-filter-heading"><div><strong>Advanced filters</strong><small>Refine records by location, experience, skills, and vacancy alignment.</small></div><button type="button" className="text-link" onClick={resetAdvanced}>Clear filters</button></div>
+        <div className="advanced-filter-grid">
+          <label>Office / Branch<select value={branchFilter} onChange={e => setBranchFilter(e.target.value)}><option>All branches</option>{[...new Set(applicationRecords.map(a => a.branch))].sort().map(v => <option key={v}>{v}</option>)}</select></label>
+          <label>City / Location<select value={cityFilter} onChange={e => setCityFilter(e.target.value)}><option>All cities</option>{[...new Set(applicationRecords.map(a => a.location))].sort().map(v => <option key={v}>{v}</option>)}</select></label>
+          <label>Business unit<select value={businessFilter} onChange={e => setBusinessFilter(e.target.value)}><option>All business units</option>{[...new Set(applicationRecords.map(a => a.businessUnit))].sort().map(v => <option key={v}>{v}</option>)}</select></label>
+          <label>Minimum experience (years)<input type="number" min="0" max="50" value={minExperience} onChange={e => setMinExperience(e.target.value)} placeholder="e.g. 2"/></label>
+          <label>Maximum experience (years)<input type="number" min="0" max="50" value={maxExperience} onChange={e => setMaxExperience(e.target.value)} placeholder="e.g. 8"/></label>
+          <label>Skill contains<input value={skillFilter} onChange={e => setSkillFilter(e.target.value)} placeholder="e.g. Java, SQL, React"/></label>
+          {!isApplicantDatabase && <><label>Minimum vacancy match (%)<input type="number" min="0" max="100" value={minMatch} onChange={e => setMinMatch(e.target.value)} placeholder="0"/></label><label>Maximum vacancy match (%)<input type="number" min="0" max="100" value={maxMatch} onChange={e => setMaxMatch(e.target.value)} placeholder="100"/></label></>}
+        </div>
+      </section>}
 
       <div className="panel placeholder-panel applicant-table-panel">
         <div className="panel-heading"><h2>{isVacancies ? 'Open Vacancies' : isScreening ? 'Screening Queue' : isApplicantDatabase ? 'Centralized Applicant Profiles' : isApplicants ? 'All Applications' : page}</h2><span className="record-count">{isApplicantDatabase ? profiles.length : isApplicants ? filteredApplications.length : 3} records shown · Demo data</span></div>
@@ -515,13 +578,14 @@ function PagePlaceholder({
         {isScreening && <div className="notice"><Sparkles size={18} />AI screening compares extracted applicant information against approved RRF requirements. Matching scores support HR review and do not make hiring decisions.</div>}
 
         {isApplicants && !isApplicantDatabase && <div className="data-table applicant-data-table">
-          <div className="data-head"><span>Applicant</span><span>Vacancy / Business Unit</span><span>Experience</span><span>AI Match</span><span>Screening / HR Status</span><span>Action</span></div>
+          <div className="data-head"><span>Applicant</span><span>Vacancy / Business Unit</span><span>Experience <HelpTip text="Relevant professional experience extracted from the resume. HR should verify it against the original document."/></span><span>Vacancy Match <HelpTip text="Indicates how closely the applicant's extracted qualifications align with this vacancy's approved required and preferred criteria. It is not a probability of being hired."/></span><span>Screening Status <HelpTip text="System-managed progress of resume extraction and AI analysis."/></span><span>HR Application Status <HelpTip text="Recruiter-managed stage of this application. It is separate from the technical screening status."/></span><span>Action</span></div>
           {filteredApplications.map(a => <div className="data-row application-data-row" key={a.id}>
             <span className="applicant-identity"><strong>{a.name}</strong><small>{a.id} · {a.applied}</small></span>
-            <span className="vacancy-cell"><strong>{a.vacancy}</strong><small>{a.businessUnit} · {a.location}</small></span>
+            <span className="vacancy-cell"><strong>{a.vacancy}</strong><small>{a.businessUnit} · {a.location} · {a.branch}</small></span>
             <span>{a.experience}</span>
-            <span>{a.match === null ? <em className="score-pending">Not scored</em> : <strong className={`match-score ${a.match >= 85 ? 'high' : a.match >= 70 ? 'medium' : 'low'}`}>{a.match}%</strong>}</span>
-            <span className="status-stack"><em className={`status-pill ${a.screening === 'Completed' ? 'active-status' : 'review'}`}>{a.screening}</em><em className={`status-pill ${statusClass(a.status)}`}>{a.status}</em></span>
+            <span>{a.match === null ? <em className="score-pending">Not available</em> : <strong className={`match-score ${a.match >= 85 ? 'high' : a.match >= 70 ? 'medium' : 'low'}`}>{a.match}%</strong>}</span>
+            <span><em className={`status-pill ${a.screening === 'Completed' ? 'active-status' : 'review'}`}>{a.screening}</em></span>
+            <span><em className={`status-pill ${statusClass(a.status)}`}>{a.status}</em></span>
             <button className="row-action" onClick={() => setSelected(a)}>View details <ArrowRight size={14} /></button>
           </div>)}
           {filteredApplications.length === 0 && <div className="empty-state">No applications match the selected search and filters.</div>}
@@ -531,20 +595,20 @@ function PagePlaceholder({
           <div className="data-head"><span>Applicant profile</span><span>Location / Experience</span><span>Key skills</span><span>Applications</span><span>Latest activity</span><span>Action</span></div>
           {profiles.map(a => { const personApps = applicationRecords.filter(x => x.applicantId === a.applicantId); return <div className="data-row application-data-row" key={a.applicantId}>
             <span className="applicant-identity"><strong>{a.name}</strong><small>{a.email} · {a.applicantId}</small></span>
-            <span className="vacancy-cell"><strong>{a.location}</strong><small>{a.experience} experience</small></span>
+            <span className="vacancy-cell"><strong>{a.location}</strong><small>{a.branch} · {a.experience} experience</small></span>
             <span className="skill-list">{a.skills.slice(0, 3).map(skill => <i key={skill}>{skill}</i>)}</span>
             <span><strong>{personApps.length}</strong></span>
             <span className="vacancy-cell"><strong>{personApps[0].applied}</strong><small>{personApps[0].vacancy}</small></span>
             <button className="row-action" onClick={() => setSelected(personApps[0])}>View profile <ArrowRight size={14} /></button>
           </div>; })}
-          {profiles.length === 0 && <div className="empty-state">No applicant profiles match your search.</div>}
+          {profiles.length === 0 && <div className="empty-state">No applicant profiles match your search and filters.</div>}
         </div>}
 
         {!isApplicants && <div className="data-table"><div className="data-head"><span>{isVacancies ? 'Position' : 'Record'}</span><span>Related information</span><span>Status</span><span>Action</span></div>{(isVacancies ? ['Software QA Engineer', 'Technical Support Engineer', 'Backend Developer'] : ['Resume extraction', 'Requirement matching', 'HR verification']).map((r, i) => <div className="data-row" key={r}><strong>{r}</strong><span>{isVacancies ? `${[48, 37, 29][i]} applications · ${['Cebu', 'Cebu', 'Makati'][i]}` : ['7 completed today', '3 awaiting HR review', '2 documents flagged'][i]}</span><span><em className={`status-pill ${i === 1 ? 'review' : 'active-status'}`}>{isVacancies ? 'Open' : ['Completed', 'For Review', 'In Progress'][i]}</em></span><button className="row-action" onClick={() => onAction(`View ${r}`)}>View details <ArrowRight size={14} /></button></div>)}</div>}
       </div>
       <p className="demo-note">Illustrative sample records for frontend validation. No live applicant data or backend connection is used.</p>
 
-      {selected && <div className="modal-backdrop" onMouseDown={() => setSelected(null)}><div className="modal applicant-detail-modal" onMouseDown={e => e.stopPropagation()}><div className="modal-heading"><div><span className="detail-eyebrow">{selected.id} · {selected.applicantId}</span><h2>{selected.name}</h2></div><button onClick={() => setSelected(null)} aria-label="Close"><X size={20}/></button></div><p className="detail-email">{selected.email} · {selected.location} · {selected.experience} experience</p><div className="detail-section"><h3>Application</h3><strong>{selected.vacancy}</strong><span>{selected.businessUnit} · Applied {selected.applied}</span></div><div className="detail-metrics"><div><small>AI match</small><strong>{selected.match === null ? 'Not scored' : `${selected.match}%`}</strong></div><div><small>Screening</small><strong>{selected.screening}</strong></div><div><small>HR status</small><strong>{selected.status}</strong></div></div><div className="detail-section"><h3>Extracted skills (illustrative)</h3><div className="detail-skills">{selected.skills.map(skill => <i key={skill}>{skill}</i>)}</div></div><div className="notice">Matching score is an illustrative screening aid. HR must verify the resume evidence and make all recruitment decisions.</div><div className="modal-footer"><button className="secondary-button" onClick={() => setSelected(null)}>Close</button></div></div></div>}
+      {selected && <div className="modal-backdrop" onMouseDown={() => setSelected(null)}><div className="modal applicant-detail-modal" onMouseDown={e => e.stopPropagation()}><div className="modal-heading"><div><span className="detail-eyebrow">{selected.id} · {selected.applicantId}</span><h2>{selected.name}</h2></div><button onClick={() => setSelected(null)} aria-label="Close"><X size={20}/></button></div><p className="detail-email">{selected.email} · {selected.location} · {selected.branch} · {selected.experience} experience</p><div className="detail-section"><h3>Application</h3><strong>{selected.vacancy}</strong><span>{selected.businessUnit} · Applied {selected.applied}</span></div><div className="detail-metrics"><div><small>Vacancy match score</small><strong>{selected.match === null ? 'Not available' : `${selected.match}%`}</strong></div><div><small>Screening status</small><strong>{selected.screening}</strong></div><div><small>HR application status</small><strong>{selected.status}</strong></div></div><div className="detail-section"><h3>Extracted skills (illustrative)</h3><div className="detail-skills">{selected.skills.map(skill => <i key={skill}>{skill}</i>)}</div></div><div className="notice">Vacancy Match Score reflects alignment with this vacancy's criteria. It is not a hiring probability. HR must verify source evidence and make recruitment decisions.</div><div className="modal-footer"><button className="secondary-button" onClick={() => setSelected(null)}>Close</button></div></div></div>}
 
       {uploadOpen && <div className="modal-backdrop" onMouseDown={() => setUploadOpen(false)}><div className="modal upload-workflow-modal" onMouseDown={e => e.stopPropagation()}><div className="modal-heading"><div><span className="detail-eyebrow">APPLICANT INTAKE</span><h2>Upload Resumes</h2></div><button onClick={() => setUploadOpen(false)} aria-label="Close"><X size={20}/></button></div><p>Select the vacancy first so each resume can be screened against the correct approved requirements.</p><label className="field-label">Target vacancy <select value={uploadVacancy} onChange={e => { setUploadVacancy(e.target.value); setUploadReviewed(false); }}><option value="">Select a vacancy</option>{vacancyOptions.map(v => <option key={v} value={v}>{v}</option>)}</select></label><label className="upload-drop"><FileUp size={30}/><strong>Select applicant resumes</strong><span>PDF or DOCX · Multiple files supported · Frontend demo only</span><input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple onChange={e => { setFiles(Array.from(e.target.files || [])); setUploadReviewed(false); }}/></label>{files.length > 0 && <div className="selected-files"><strong>{files.length} file(s) selected</strong>{files.map((f, i) => <span key={`${f.name}-${i}`}><FileSearch size={14}/>{f.name}<small>{(f.size / 1024 / 1024).toFixed(2)} MB</small></span>)}</div>}{uploadReviewed && <div className="notice"><CheckCircle2 size={18}/>Demo validation complete. {files.length} file(s) are staged for {uploadVacancy.split(' — ')[0]}. No files have been uploaded or screened.</div>}<div className="modal-footer"><button className="secondary-button" onClick={() => setUploadOpen(false)}>Cancel</button><button className="primary-button" disabled={!uploadVacancy || files.length === 0} onClick={() => setUploadReviewed(true)}>Review upload</button></div></div></div>}
     </div>
