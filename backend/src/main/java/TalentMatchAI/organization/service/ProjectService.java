@@ -8,6 +8,7 @@ import TalentMatchAI.organization.entity.BusinessUnit;
 import TalentMatchAI.organization.entity.Project;
 import TalentMatchAI.organization.repository.BusinessUnitRepository;
 import TalentMatchAI.organization.repository.ProjectRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,6 +84,7 @@ public class ProjectService {
         return toResponse(project);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public ProjectResponse createProject(ProjectRequest request) {
 
@@ -115,6 +117,7 @@ public class ProjectService {
         return toResponse(savedProject);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public ProjectResponse updateProject(
             UUID id,
@@ -154,6 +157,7 @@ public class ProjectService {
         return toResponse(updatedProject);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public ProjectResponse updateActiveStatus(
             UUID id,

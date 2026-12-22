@@ -103,4 +103,8 @@ public interface UserRepository
     Optional<User> findByIdWithDetails(
         @Param("id") UUID id
     );
+
+    long countDistinctByRoles_NameAndActiveTrue(
+    String roleName
+    );
 }

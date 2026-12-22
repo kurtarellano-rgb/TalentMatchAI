@@ -6,6 +6,7 @@ import TalentMatchAI.organization.dto.BusinessUnitRequest;
 import TalentMatchAI.organization.dto.BusinessUnitResponse;
 import TalentMatchAI.organization.entity.BusinessUnit;
 import TalentMatchAI.organization.repository.BusinessUnitRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +50,7 @@ public class BusinessUnitService {
         return toResponse(businessUnit);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public BusinessUnitResponse createBusinessUnit(
             BusinessUnitRequest request
@@ -79,6 +81,7 @@ public class BusinessUnitService {
         return toResponse(savedBusinessUnit);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public BusinessUnitResponse updateBusinessUnit(
             UUID id,
@@ -114,6 +117,7 @@ public class BusinessUnitService {
         return toResponse(updatedBusinessUnit);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public BusinessUnitResponse updateActiveStatus(
             UUID id,
