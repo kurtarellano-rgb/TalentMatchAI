@@ -1,8 +1,29 @@
-import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, FileUp, Plus, Trash2 } from 'lucide-react';
 
-type Props = { onCancel: () => void };
-type Approval = { name: string; position: string; date: string; reference: string };
+import { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  FileUp,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
+
+type Props = {
+  onCancel: () => void;
+};
+
+type RequirementCategory = 'Skills' | 'Experience' | 'Other Qualifications';
+
+type Requirement = {
+  id: number;
+  category: RequirementCategory;
+  description: string;
+};
 
 const sections = [
   'Request Information',
@@ -13,120 +34,1413 @@ const sections = [
   'Internal Tracking',
 ];
 
-const checkboxGroups = {
-  engagement: ['Permanent', 'Temporary (Consultant)', 'OJT'],
-  sourcing: ['Internal Sourcing', 'External Sourcing', 'Either'],
-  replacementReasons: ['Promotion', 'Attrition', 'Backfill', 'Transfer'],
-  locations: ['Alabang', 'Makati', 'Cebu', 'Japan', 'China', 'Others'],
+const practices = [
+  'Java',
+  'C',
+  'C++',
+  'JavaScript',
+  'Mobile',
+  'Python',
+  '.NET',
+  'Quality Assurance',
+  'Business Analysis',
+  'Systems Analysis',
+  'DevOps',
+  'Cloud',
+  'Other',
+];
+
+const directory = {
+  people: [
+    'Alex Santos',
+    'Maria Dela Cruz',
+    'Juan Reyes',
+    'Patricia Garcia',
+    'Miguel Ramos',
+  ],
+  projects: [
+    'Sample Project Here',
+    'Enterprise Web Platform',
+    'Mobile Application Modernization',
+  ],
+  businessUnits: [
+    'Dev-X',
+    'Application Development',
+    'Quality Assurance',
+    'IT Operations',
+  ],
+  positions: [
+    'JavaScript Developer / Programmer',
+    'Software Engineer',
+    'QA Engineer',
+    'Business Analyst',
+    'Systems Analyst',
+    'Application Support',
+  ],
 };
 
-function TextField({ label, value, onChange, placeholder, type = 'text', required = false, min }: {
-  label: string; value: string; onChange: (value: string) => void; placeholder?: string;
-  type?: string; required?: boolean; min?: string;
+function TextField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = 'text',
+  required = false,
+  min,
+  list,
+  disabled = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  type?: string;
+  required?: boolean;
+  min?: string;
+  list?: string;
+  disabled?: boolean;
 }) {
-  return <label className="vf-field"><span>{label}{required && <b className="vf-required"> *</b>}</span><input type={type} value={value} min={min} onChange={e => onChange(e.target.value)} placeholder={placeholder} /></label>;
+  return (
+    <label className="vf-field">
+      <span>
+        {label}
+        {required && <b className="vf-required"> *</b>}
+      </span>
+      <input
+        type={type}
+        list={list}
+        value={value}
+        min={min}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+      />
+    </label>
+  );
 }
 
-function TextArea({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
-  return <label className="vf-field vf-full"><span>{label}</span><textarea rows={4} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} /></label>;
+function SearchField({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder,
+  required,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: string[];
+  placeholder?: string;
+  required?: boolean;
+}) {
+  const id = `vf-list-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+  return (
+    <>
+      <TextField
+        label={label}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder ?? 'Search or enter a name'}
+        required={required}
+        list={id}
+      />
+      <datalist id={id}>
+        {options.map((option) => (
+          <option key={option} value={option} />
+        ))}
+      </datalist>
+    </>
+  );
 }
 
-function ChoiceGroup({ label, options, selected, onChange, multiple = false }: {
-  label: string; options: string[]; selected: string[]; onChange: (value: string[]) => void; multiple?: boolean;
+function TextArea({
+  label,
+  value,
+  onChange,
+  placeholder,
+  required = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  required?: boolean;
+}) {
+  return (
+    <label className="vf-field vf-full">
+      <span>
+        {label}
+        {required && <b className="vf-required"> *</b>}
+      </span>
+      <textarea
+        rows={4}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+      />
+    </label>
+  );
+}
+
+function ChoiceGroup({
+  label,
+  options,
+  selected,
+  onChange,
+  multiple = false,
+}: {
+  label: string;
+  options: string[];
+  selected: string[];
+  onChange: (value: string[]) => void;
+  multiple?: boolean;
 }) {
   const toggle = (option: string) => {
-    if (multiple) onChange(selected.includes(option) ? selected.filter(x => x !== option) : [...selected, option]);
-    else onChange([option]);
+    if (multiple) {
+      onChange(
+        selected.includes(option)
+          ? selected.filter((x) => x !== option)
+          : [...selected, option],
+      );
+    } else {
+      onChange([option]);
+    }
   };
-  return <fieldset className="vf-choice-group"><legend>{label}</legend><div className="vf-choice-list">{options.map(option => <label className="vf-choice" key={option}><input type={multiple ? 'checkbox' : 'radio'} checked={selected.includes(option)} onChange={() => toggle(option)} /><span>{option}</span></label>)}</div></fieldset>;
+
+  const groupName = `vf-choice-${label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')}`;
+
+  return (
+    <fieldset className="vf-choice-group">
+      <legend>{label}</legend>
+      <div className="vf-choice-list">
+        {options.map((option) => (
+          <label className="vf-choice" key={option}>
+            <input
+              type={multiple ? 'checkbox' : 'radio'}
+              name={groupName}
+              checked={selected.includes(option)}
+              onChange={() => toggle(option)}
+            />
+            <span>{option}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function MultiEntry({
+  label,
+  values,
+  setValues,
+  placeholder,
+}: {
+  label: string;
+  values: string[];
+  setValues: (values: string[]) => void;
+  placeholder: string;
+}) {
+  const [draft, setDraft] = useState('');
+
+  const add = () => {
+    const value = draft.trim();
+
+    if (value && !values.includes(value)) {
+      setValues([...values, value]);
+    }
+
+    setDraft('');
+  };
+
+  return (
+    <div className="vf-field vf-full">
+      <span>{label}</span>
+
+      <div className="vf-repeat-row">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={placeholder}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              add();
+            }
+          }}
+        />
+
+        <button type="button" className="vf-add" onClick={add}>
+          <Plus size={15} /> Add
+        </button>
+      </div>
+
+      <div className="vf-choice-list">
+        {values.map((value) => (
+          <span className="vf-file" key={value}>
+            {value}
+            <button
+              type="button"
+              className="vf-icon-action"
+              onClick={() =>
+                setValues(values.filter((x) => x !== value))
+              }
+              aria-label={`Remove ${value}`}
+            >
+              <Trash2 size={14} />
+            </button>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PracticeSelector({
+  selected,
+  onChange,
+}: {
+  selected: string[];
+  onChange: (value: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const filtered = useMemo(
+    () =>
+      practices.filter((practice) =>
+        practice.toLowerCase().includes(search.toLowerCase()),
+      ),
+    [search],
+  );
+
+  const toggle = (practice: string) => {
+    onChange(
+      selected.includes(practice)
+        ? selected.filter((x) => x !== practice)
+        : [...selected, practice],
+    );
+  };
+
+  return (
+    <div className="vf-field vf-full vf-practice-selector">
+      <span>Practice *</span>
+      <small>
+        Select one or more practices relevant to the requested position.
+      </small>
+
+      <button
+        type="button"
+        className="vf-practice-trigger"
+        onClick={() => setOpen(true)}
+        aria-expanded={open}
+      >
+        <span>
+          {selected.length
+            ? `${selected.length} practice(s) selected`
+            : 'Select practices'}
+        </span>
+        <ChevronDown size={17} />
+      </button>
+
+      {selected.length > 0 && (
+        <div className="vf-practice-chips">
+          {selected.map((practice) => (
+            <span className="vf-file" key={practice}>
+              {practice}
+              <button
+                type="button"
+                className="vf-icon-action"
+                aria-label={`Remove ${practice}`}
+                onClick={() => toggle(practice)}
+              >
+                <X size={13} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {open && (
+        <div className="vf-modal-backdrop" onMouseDown={() => setOpen(false)}>
+          <div
+            className="vf-practice-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vf-practice-title"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <div className="vf-practice-modal-header">
+              <div>
+                <h3 id="vf-practice-title">Select Practices</h3>
+                <p>Choose all practices applicable to this vacancy.</p>
+              </div>
+              <button
+                type="button"
+                className="vf-icon-action"
+                onClick={() => setOpen(false)}
+                aria-label="Close practice selector"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="vf-practice-search">
+              <Search size={17} />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search practices..."
+                autoFocus
+              />
+            </div>
+
+            <div className="vf-practice-options">
+              {filtered.length ? (
+                filtered.map((practice) => (
+                  <label className="vf-choice" key={practice}>
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(practice)}
+                      onChange={() => toggle(practice)}
+                    />
+                    <span>{practice}</span>
+                  </label>
+                ))
+              ) : (
+                <p className="vf-empty">No matching practices found.</p>
+              )}
+            </div>
+
+            <div className="vf-practice-modal-footer">
+              <span>{selected.length} selected</span>
+              <button
+                type="button"
+                className="vf-primary"
+                onClick={() => {
+                  setOpen(false);
+                  setSearch('');
+                }}
+              >
+                Apply Selection
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RequirementBuilder({
+  title,
+  description,
+  requirements,
+  onChange,
+}: {
+  title: string;
+  description: string;
+  requirements: Requirement[];
+  onChange: (items: Requirement[]) => void;
+}) {
+  const categories: RequirementCategory[] = [
+    'Skills',
+    'Experience',
+    'Other Qualifications',
+  ];
+
+  const addRequirement = () => {
+    onChange([
+      ...requirements,
+      {
+        id: Date.now() + Math.random(),
+        category: 'Skills',
+        description: '',
+      },
+    ]);
+  };
+
+  const updateRequirement = (
+    id: number,
+    key: 'category' | 'description',
+    value: string,
+  ) => {
+    onChange(
+      requirements.map((item) =>
+        item.id === id ? { ...item, [key]: value } : item,
+      ),
+    );
+  };
+
+  const removeRequirement = (id: number) => {
+    onChange(requirements.filter((item) => item.id !== id));
+  };
+
+  return (
+    <div className="vf-repeat-block">
+      <div className="vf-repeat-heading">
+        <div>
+          <h4>{title}</h4>
+          <p>{description}</p>
+        </div>
+
+        <button type="button" className="vf-add" onClick={addRequirement}>
+          <Plus size={15} /> Add requirement
+        </button>
+      </div>
+
+      {requirements.map((item) => (
+        <div className="vf-requirement-row" key={item.id}>
+          <label className="vf-field">
+            <span>Requirement Type</span>
+            <select
+              value={item.category}
+              onChange={(e) =>
+                updateRequirement(item.id, 'category', e.target.value)
+              }
+            >
+              {categories.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="vf-field">
+            <span>Requirement Description</span>
+            <input
+              value={item.description}
+              onChange={(e) =>
+                updateRequirement(item.id, 'description', e.target.value)
+              }
+              placeholder={
+                item.category === 'Skills'
+                  ? 'e.g. JavaScript, HTML, CSS'
+                  : item.category === 'Experience'
+                    ? 'e.g. 2–3 years of web development experience'
+                    : 'e.g. Bachelor’s degree in Computer Science'
+              }
+            />
+          </label>
+
+          <button
+            type="button"
+            className="vf-icon-action"
+            onClick={() => removeRequirement(item.id)}
+            aria-label="Remove requirement"
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
+      ))}
+
+      {requirements.length === 0 && (
+        <p className="vf-empty">
+          No requirements added yet. Select Add Requirement to begin.
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function VacancyForm({ onCancel }: Props) {
   const [step, setStep] = useState(0);
   const [notice, setNotice] = useState('');
+
   const [request, setRequest] = useState({
-    trackingNo: '', requestedBy: '', requestDate: '', engagement: [] as string[], sourcing: [] as string[],
-    requestType: 'New Requirement', replacementReasons: [] as string[], personToReplace: '',
-    locations: [] as string[], otherLocation: '', projectName: '', businessUnit: '', projectDescription: '',
+    trackingNo: '',
+    requestedBy: '',
+    requestDate: '',
+    engagement: '',
+    sourcing: 'Either',
+    requestType: 'New Requirement',
+    replacementReasons: [] as string[],
+    personToReplace: '',
+    locations: [] as string[],
+    otherLocations: [] as string[],
+    projectName: '',
+    businessUnit: '',
+    projectDescription: '',
   });
-  const [resource, setResource] = useState({ title: '', seniority: '', roleCode: '', practice: '', headcount: '1', startDate: '', duration: '', durationUnit: 'Months' });
-  const [mandatory, setMandatory] = useState<string[]>(['']);
-  const [preferred, setPreferred] = useState<string[]>(['']);
+
+  const [resource, setResource] = useState({
+    title: '',
+    seniority: '',
+    practices: [] as string[],
+    otherPractices: [] as string[],
+    headcount: '1',
+    startDate: '',
+    duration: '',
+    durationUnit: 'Months',
+  });
+
+  const [mandatory, setMandatory] = useState<Requirement[]>([
+    { id: 1, category: 'Skills', description: '' },
+  ]);
+
+  const [preferred, setPreferred] = useState<Requirement[]>([
+    { id: 2, category: 'Experience', description: '' },
+  ]);
+
   const [roleDescription, setRoleDescription] = useState('');
-  const [salary, setSalary] = useState('');
+
+  const [salary, setSalary] = useState({
+    min: '',
+    max: '',
+    currency: 'PHP',
+    period: 'Month',
+    inclusiveAllowance: 'Yes',
+    notes: '',
+  });
+
   const [interviewers, setInterviewers] = useState<string[]>(['']);
-  const [classification, setClassification] = useState({ billing: '', budget: '', srb: '', approvedBy: '', approverPosition: '' });
-  const [approvals, setApprovals] = useState<Approval[]>([{ name: '', position: '', date: '', reference: '' }]);
-  const [tracking, setTracking] = useState({ personInCharge: '', receivedBy: '', receivedDate: '', notedBy: '', notedDate: '', remarks: '', status: 'Open', priority: 'Mid' });
+
+  const [classification, setClassification] = useState({
+    billing: '',
+    budget: '',
+    srb: '',
+  });
+
+
+  const [tracking, setTracking] = useState({
+    personInCharge: '',
+    receivedBy: '',
+    receivedDate: '',
+    notedBy: '',
+    notedDate: '',
+    remarks: '',
+    status: 'Open',
+    priority: 'Mid',
+    statusReason: '',
+  });
+
   const [rrfFile, setRrfFile] = useState<File | null>(null);
 
-  const updateRequest = (key: string, value: string | string[]) => setRequest(prev => ({ ...prev, [key]: value } as typeof prev));
-  const updateResource = (key: string, value: string) => setResource(prev => ({ ...prev, [key]: value }));
-  const updateClassification = (key: string, value: string) => setClassification(prev => ({ ...prev, [key]: value }));
-  const updateTracking = (key: string, value: string) => setTracking(prev => ({ ...prev, [key]: value }));
-  const updateList = (list: string[], setter: (value: string[]) => void, index: number, value: string) => setter(list.map((item, i) => i === index ? value : item));
-  const addListItem = (list: string[], setter: (value: string[]) => void) => setter([...list, '']);
-  const removeListItem = (list: string[], setter: (value: string[]) => void, index: number) => setter(list.length > 1 ? list.filter((_, i) => i !== index) : ['']);
+  const updateRequest = (
+    key: string,
+    value: string | string[],
+  ) => {
+    setRequest((prev) => ({ ...prev, [key]: value } as typeof prev));
+  };
 
-  const validateStep = () => {
-    if (step === 0 && (!request.requestedBy.trim() || !request.requestDate || !request.engagement.length || !request.sourcing.length || !request.projectName.trim() || !request.businessUnit.trim())) return 'Complete the required request information before continuing.';
-    if (step === 1 && (!resource.title.trim() || Number(resource.headcount) < 1 || !resource.startDate)) return 'Enter the position title, a valid headcount, and the start date.';
+  const updateResource = (
+    key: string,
+    value: string | string[],
+  ) => {
+    setResource((prev) => ({ ...prev, [key]: value } as typeof prev));
+  };
+
+  const updateClassification = (key: string, value: string) => {
+    setClassification((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateTracking = (key: string, value: string) => {
+    setTracking((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateSalary = (key: string, value: string) => {
+    setSalary((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateList = (
+    list: string[],
+    setter: (value: string[]) => void,
+    index: number,
+    value: string,
+  ) => {
+    setter(list.map((item, i) => (i === index ? value : item)));
+  };
+
+  const addListItem = (
+    list: string[],
+    setter: (value: string[]) => void,
+  ) => {
+    setter([...list, '']);
+  };
+
+  const removeListItem = (
+    list: string[],
+    setter: (value: string[]) => void,
+    index: number,
+  ) => {
+    setter(
+      list.length > 1
+        ? list.filter((_, i) => i !== index)
+        : [''],
+    );
+  };
+
+  const validateStep = (targetStep: number) => {
+    if (
+      targetStep === 0 &&
+      (
+        !request.requestedBy.trim() ||
+        !request.requestDate ||
+        !request.engagement ||
+        !request.sourcing ||
+        !request.projectName.trim() ||
+        !request.businessUnit.trim()
+      )
+    ) {
+      return 'Complete the required request information before continuing.';
+    }
+
+    if (
+      targetStep === 1 &&
+      (
+        !resource.title.trim() ||
+        resource.practices.length === 0 ||
+        Number(resource.headcount) < 1 ||
+        !resource.startDate
+      )
+    ) {
+      return 'Enter the position title, at least one practice, a valid headcount, and the start date.';
+    }
+
+    if (
+      targetStep === 3 &&
+      salary.min &&
+      salary.max &&
+      Number(salary.min) > Number(salary.max)
+    ) {
+      return 'The minimum compensation amount cannot exceed the maximum amount.';
+    }
+
     return '';
   };
 
-  const next = () => { const error = validateStep(); if (error) { setNotice(error); return; } setNotice(''); setStep(s => Math.min(s + 1, sections.length - 1)); };
-  const saveDraft = () => setNotice('Draft captured in this browser prototype. It has not been saved to a server.');
-  const submit = () => { const error = validateStep(); if (error) { setNotice(error); setStep(step < 2 ? step : 0); return; } setNotice('Submission preview completed. Backend storage and approval routing are not connected yet.'); };
+  const validateAll = () => {
+    for (let i = 0; i <= 3; i += 1) {
+      const error = validateStep(i);
+      if (error) {
+        setStep(i);
+        return error;
+      }
+    }
 
-  return <div className="vf-page">
-    <div className="vf-topline"><button className="vf-back" onClick={onCancel}><ArrowLeft size={16} /> Back to Job Vacancies</button><span className="vf-draft-tag">Vacancy request form</span></div>
-    <section className="vf-card">
-      <div className="vf-intro"><div><span className="vf-eyebrow">RESOURCE REQUISITION</span><h2>Create Job Vacancy</h2><p>Provide the hiring request details. Fields marked with * are required to proceed.</p></div><label className="vf-upload"><FileUp size={17} /> Attach RRF<input type="file" accept=".pdf,.doc,.docx,.xlsx" onChange={e => setRrfFile(e.target.files?.[0] ?? null)} /></label></div>
-      {rrfFile && <div className="vf-file"><CheckCircle2 size={16} /> {rrfFile.name}</div>}
-      <div className="vf-progress"><div className="vf-progress-track"><span style={{ width: `${((step + 1) / sections.length) * 100}%` }} /></div><div className="vf-steps">{sections.map((name, i) => <button key={name} className={`vf-step ${i === step ? 'current' : ''} ${i < step ? 'done' : ''}`} onClick={() => { if (i <= step) setStep(i); }}><span>{i < step ? <Check size={14} /> : i + 1}</span><small>{name}</small></button>)}</div></div>
-      <div className="vf-section-heading"><div><span>SECTION {String(step + 1).padStart(2, '0')} OF 06</span><h3>{sections[step]}</h3></div><span className="vf-step-count">{step + 1} / 6</span></div>
+    const emptyMandatory = mandatory.some(
+      (item) => !item.description.trim(),
+    );
 
-      {step === 0 && <div className="vf-grid">
-        <TextField label="Tracking No. (RD use)" value={request.trackingNo} onChange={v => updateRequest('trackingNo', v)} placeholder="Assigned by RD" />
-        <TextField label="Requested By" value={request.requestedBy} onChange={v => updateRequest('requestedBy', v)} required />
-        <TextField label="Date of Request" type="date" value={request.requestDate} onChange={v => updateRequest('requestDate', v)} required />
-        <ChoiceGroup label="Type of Engagement *" options={checkboxGroups.engagement} selected={request.engagement} onChange={v => updateRequest('engagement', v)} multiple />
-        <ChoiceGroup label="Type of Sourcing *" options={checkboxGroups.sourcing} selected={request.sourcing} onChange={v => updateRequest('sourcing', v)} multiple />
-        <ChoiceGroup label="Type of Request" options={['New Requirement', 'Replacement']} selected={[request.requestType]} onChange={v => updateRequest('requestType', v[0])} />
-        {request.requestType === 'Replacement' && <><ChoiceGroup label="Replacement Due To" options={checkboxGroups.replacementReasons} selected={request.replacementReasons} onChange={v => updateRequest('replacementReasons', v)} multiple /><TextField label="Person to Replace" value={request.personToReplace} onChange={v => updateRequest('personToReplace', v)} /></>}
-        <ChoiceGroup label="Location Assignment" options={checkboxGroups.locations} selected={request.locations} onChange={v => updateRequest('locations', v)} multiple />
-        {request.locations.includes('Others') && <TextField label="Other Location" value={request.otherLocation} onChange={v => updateRequest('otherLocation', v)} />}
-        <TextField label="Project Name *" value={request.projectName} onChange={v => updateRequest('projectName', v)} required />
-        <TextField label="Business Unit *" value={request.businessUnit} onChange={v => updateRequest('businessUnit', v)} required />
-        <TextArea label="Project Description" value={request.projectDescription} onChange={v => updateRequest('projectDescription', v)} placeholder="Briefly describe the project or business need." />
-      </div>}
+    if (emptyMandatory) {
+      setStep(2);
+      return 'Complete or remove all empty required qualification entries.';
+    }
 
-      {step === 1 && <div className="vf-grid">
-        <TextField label="Position Title / Services Required *" value={resource.title} onChange={v => updateResource('title', v)} placeholder="e.g. JavaScript Developer / Programmer" required />
-        <label className="vf-field"><span>Seniority Level</span><select value={resource.seniority} onChange={e => updateResource('seniority', e.target.value)}><option value="">Select level</option>{['Junior', 'Intermediate', 'Senior', 'Lead'].map(x => <option key={x}>{x}</option>)}</select></label>
-        <TextField label="Role Code (optional)" value={resource.roleCode} onChange={v => updateResource('roleCode', v)} placeholder="e.g. AP" />
-        <TextField label="Practice" value={resource.practice} onChange={v => updateResource('practice', v)} placeholder="e.g. JavaScript" />
-        <TextField label="Number of Resources Needed *" type="number" min="1" value={resource.headcount} onChange={v => updateResource('headcount', v)} required />
-        <TextField label="Start Date *" type="date" value={resource.startDate} onChange={v => updateResource('startDate', v)} required />
-        <TextField label="Duration" type="number" min="1" value={resource.duration} onChange={v => updateResource('duration', v)} placeholder="e.g. 2" />
-        <label className="vf-field"><span>Duration Unit</span><select value={resource.durationUnit} onChange={e => updateResource('durationUnit', e.target.value)}><option>Months</option><option>Years</option></select></label>
-      </div>}
+    const emptyPreferred = preferred.some(
+      (item) => !item.description.trim(),
+    );
 
-      {step === 2 && <div className="vf-stack">
-        <div className="vf-repeat-block"><div className="vf-repeat-heading"><div><h4>Required Skills / Experience</h4><p>Mandatory criteria used for initial screening.</p></div><button className="vf-add" onClick={() => addListItem(mandatory, setMandatory)}><Plus size={15} /> Add requirement</button></div>{mandatory.map((v, i) => <div className="vf-repeat-row" key={i}><input value={v} onChange={e => updateList(mandatory, setMandatory, i, e.target.value)} placeholder="e.g. JavaScript (Must), HTML, CSS" /><button className="vf-icon-action" onClick={() => removeListItem(mandatory, setMandatory, i)} aria-label="Remove requirement"><Trash2 size={16} /></button></div>)}</div>
-        <div className="vf-repeat-block"><div className="vf-repeat-heading"><div><h4>Preferred Skills / Experience</h4><p>Additional qualifications that are advantageous.</p></div><button className="vf-add" onClick={() => addListItem(preferred, setPreferred)}><Plus size={15} /> Add preference</button></div>{preferred.map((v, i) => <div className="vf-repeat-row" key={i}><input value={v} onChange={e => updateList(preferred, setPreferred, i, e.target.value)} placeholder="e.g. 2–3 years of developer experience" /><button className="vf-icon-action" onClick={() => removeListItem(preferred, setPreferred, i)} aria-label="Remove preference"><Trash2 size={16} /></button></div>)}</div>
-        <TextArea label="Role / Job Description" value={roleDescription} onChange={setRoleDescription} placeholder="Describe the responsibilities, scope, and expected deliverables." />
-      </div>}
+    if (emptyPreferred) {
+      setStep(2);
+      return 'Complete or remove all empty preferred qualification entries.';
+    }
 
-      {step === 3 && <div className="vf-stack"><TextField label="Expected Salary / Billing Range" value={salary} onChange={setSalary} placeholder="e.g. PHP 45,000–60,000/month, inclusive of allowances" /><div className="vf-repeat-block"><div className="vf-repeat-heading"><div><h4>Designated Interviewer(s) from BU</h4><p>Add the people expected to participate in interviews.</p></div><button className="vf-add" onClick={() => addListItem(interviewers, setInterviewers)}><Plus size={15} /> Add interviewer</button></div>{interviewers.map((v, i) => <div className="vf-repeat-row" key={i}><input value={v} onChange={e => updateList(interviewers, setInterviewers, i, e.target.value)} placeholder="Interviewer name" /><button className="vf-icon-action" onClick={() => removeListItem(interviewers, setInterviewers, i)} aria-label="Remove interviewer"><Trash2 size={16} /></button></div>)}</div></div>}
+    return '';
+  };
 
-      {step === 4 && <div className="vf-stack"><div className="vf-grid"><ChoiceGroup label="Billing Classification" options={['Billable (RMM)', 'Non-Billable (DevGen)']} selected={classification.billing ? [classification.billing] : []} onChange={v => updateClassification('billing', v[0])} /><ChoiceGroup label="Budget Classification" options={['Budgeted', 'Non-Budgeted']} selected={classification.budget ? [classification.budget] : []} onChange={v => updateClassification('budget', v[0])} /><ChoiceGroup label="SRB Approved?" options={['Yes', 'No']} selected={classification.srb ? [classification.srb] : []} onChange={v => updateClassification('srb', v[0])} /><TextField label="Approved By" value={classification.approvedBy} onChange={v => updateClassification('approvedBy', v)} /><TextField label="Approver Position" value={classification.approverPosition} onChange={v => updateClassification('approverPosition', v)} /></div><div className="vf-repeat-block"><div className="vf-repeat-heading"><div><h4>Approval Records</h4><p>Record approver details and the approval reference. Entering a name alone does not verify approval.</p></div><button className="vf-add" onClick={() => setApprovals([...approvals, { name: '', position: '', date: '', reference: '' }])}><Plus size={15} /> Add approver</button></div>{approvals.map((a, i) => <div className="vf-approval-row" key={i}><input aria-label="Approver name" placeholder="Name" value={a.name} onChange={e => setApprovals(approvals.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} /><input aria-label="Approver position" placeholder="Position" value={a.position} onChange={e => setApprovals(approvals.map((x, j) => j === i ? { ...x, position: e.target.value } : x))} /><input aria-label="Approval date" type="date" value={a.date} onChange={e => setApprovals(approvals.map((x, j) => j === i ? { ...x, date: e.target.value } : x))} /><input aria-label="Signature or approval reference" placeholder="Signature / reference" value={a.reference} onChange={e => setApprovals(approvals.map((x, j) => j === i ? { ...x, reference: e.target.value } : x))} /><button className="vf-icon-action" onClick={() => setApprovals(approvals.length > 1 ? approvals.filter((_, j) => j !== i) : [{ name: '', position: '', date: '', reference: '' }])} aria-label="Remove approver"><Trash2 size={16} /></button></div>)}</div></div>}
+  const next = () => {
+    const error = validateStep(step);
 
-      {step === 5 && <div className="vf-grid"><TextField label="Person-in-charge (RD)" value={tracking.personInCharge} onChange={v => updateTracking('personInCharge', v)} /><TextField label="Received By" value={tracking.receivedBy} onChange={v => updateTracking('receivedBy', v)} /><TextField label="Received Date" type="date" value={tracking.receivedDate} onChange={v => updateTracking('receivedDate', v)} /><TextField label="Noted By" value={tracking.notedBy} onChange={v => updateTracking('notedBy', v)} /><TextField label="Noted Date" type="date" value={tracking.notedDate} onChange={v => updateTracking('notedDate', v)} /><label className="vf-field"><span>Status (RD tracking)</span><select value={tracking.status} onChange={e => updateTracking('status', e.target.value)}>{['Open', 'Fulfilled', 'Cancelled'].map(x => <option key={x}>{x}</option>)}</select></label><label className="vf-field"><span>Priority</span><select value={tracking.priority} onChange={e => updateTracking('priority', e.target.value)}>{['High', 'Mid', 'Low'].map(x => <option key={x}>{x}</option>)}</select></label><TextArea label="Remarks" value={tracking.remarks} onChange={v => updateTracking('remarks', v)} placeholder="Internal RD notes" /></div>}
+    if (error) {
+      setNotice(error);
+      return;
+    }
 
-      {notice && <div className="vf-notice"><CheckCircle2 size={17} /> {notice}</div>}
-      <div className="vf-footer"><button className="vf-secondary" onClick={step === 0 ? onCancel : () => { setNotice(''); setStep(s => s - 1); }}>{step === 0 ? 'Cancel' : 'Previous'}</button><button className="vf-save" onClick={saveDraft}>Save Draft</button>{step < sections.length - 1 ? <button className="vf-primary" onClick={next}>Next Section <ArrowRight size={16} /></button> : <button className="vf-primary" onClick={submit}>Submit for Review <Check size={16} /></button>}</div>
-      <p className="vf-disclaimer">Prototype only — form data is held in the current page state and is not saved to backend storage or an approval workflow.</p>
-    </section>
-  </div>;
+    setNotice('');
+    setStep((s) => Math.min(s + 1, sections.length - 1));
+  };
+
+  const saveDraft = () => {
+    setNotice(
+      'Draft captured in this browser prototype. It has not been saved to a server.',
+    );
+  };
+
+  const submit = () => {
+    const error = validateAll();
+
+    if (error) {
+      setNotice(error);
+      return;
+    }
+
+    setNotice(
+      'Submission preview completed. Backend storage and approval routing are not connected yet.',
+    );
+  };
+
+  return (
+    <div className="vf-page">
+      <div className="vf-topline">
+        <button className="vf-back" onClick={onCancel}>
+          <ArrowLeft size={16} /> Back to Job Vacancies
+        </button>
+        <span className="vf-draft-tag">Vacancy request form</span>
+      </div>
+
+      <section className="vf-card">
+        <div className="vf-intro">
+          <div>
+            <span className="vf-eyebrow">RESOURCE REQUISITION</span>
+            <h2>Create Job Vacancy</h2>
+            <p>
+              Complete the request details. Fields marked with * are
+              required to proceed.
+            </p>
+          </div>
+
+          <label className="vf-upload">
+            <FileUp size={17} /> Attach RRF
+            <input
+              type="file"
+              accept=".pdf,.doc,.docx,.xlsx"
+              onChange={(e) =>
+                setRrfFile(e.target.files?.[0] ?? null)
+              }
+            />
+          </label>
+        </div>
+
+        <div className="vf-instructions">
+          <strong>Resource Request Guidelines</strong>
+          <p>
+            This form is used to request Permanent or Temporary
+            resources and is subject to Resource Development Manager
+            approval.
+          </p>
+          <p>
+            Complete the required information below and submit the
+            request through the designated HR/RD process.
+          </p>
+          <p>
+            <strong>Email subject format:</strong> Request for Permanent
+            / Temporary [Practice] resource
+          </p>
+        </div>
+
+        {rrfFile && (
+          <div className="vf-file">
+            <CheckCircle2 size={16} /> {rrfFile.name}
+          </div>
+        )}
+
+        <div className="vf-progress">
+          <div className="vf-progress-track">
+            <span
+              style={{
+                width: `${((step + 1) / sections.length) * 100}%`,
+              }}
+            />
+          </div>
+
+          <div className="vf-steps">
+            {sections.map((name, i) => (
+              <button
+                key={name}
+                className={`vf-step ${
+                  i === step ? 'current' : ''
+                } ${i < step ? 'done' : ''}`}
+                onClick={() => {
+                  if (i <= step) setStep(i);
+                }}
+              >
+                <span>
+                  {i < step ? <Check size={14} /> : i + 1}
+                </span>
+                <small>{name}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="vf-section-heading">
+          <div>
+            <span>
+              SECTION {String(step + 1).padStart(2, '0')} OF 06
+            </span>
+            <h3>{sections[step]}</h3>
+          </div>
+          <span className="vf-step-count">{step + 1} / 6</span>
+        </div>
+
+        {/* STEP 1: REQUEST INFORMATION */}
+        {step === 0 && (
+          <div className="vf-grid">
+            <TextField
+              label="Tracking No. (RD use)"
+              value={request.trackingNo}
+              onChange={(v) => updateRequest('trackingNo', v)}
+              placeholder="Assigned by RD"
+            />
+
+            <SearchField
+              label="Requested By *"
+              value={request.requestedBy}
+              onChange={(v) => updateRequest('requestedBy', v)}
+              options={directory.people}
+              required
+            />
+
+            <TextField
+              label="Date of Request"
+              type="date"
+              value={request.requestDate}
+              onChange={(v) => updateRequest('requestDate', v)}
+              required
+            />
+
+            <ChoiceGroup
+              label="Type of Engagement *"
+              options={['Permanent', 'Temporary (Consultant)', 'OJT']}
+              selected={request.engagement ? [request.engagement] : []}
+              onChange={(v) =>
+                updateRequest('engagement', v[0] ?? '')
+              }
+            />
+
+            <ChoiceGroup
+              label="Type of Sourcing *"
+              options={['Internal Sourcing', 'External Sourcing', 'Either']}
+              selected={request.sourcing ? [request.sourcing] : []}
+              onChange={(v) =>
+                updateRequest('sourcing', v[0] ?? '')
+              }
+            />
+
+            <ChoiceGroup
+              label="Type of Request"
+              options={['New Requirement', 'Replacement']}
+              selected={[request.requestType]}
+              onChange={(v) =>
+                updateRequest('requestType', v[0])
+              }
+            />
+
+            {request.requestType === 'Replacement' && (
+              <>
+                <ChoiceGroup
+                  label="Replacement Due To"
+                  options={[
+                    'Promotion',
+                    'Attrition',
+                    'Backfill',
+                    'Transfer',
+                  ]}
+                  selected={request.replacementReasons}
+                  onChange={(v) =>
+                    updateRequest('replacementReasons', v)
+                  }
+                  multiple
+                />
+
+                <SearchField
+                  label="Person to Replace"
+                  value={request.personToReplace}
+                  onChange={(v) =>
+                    updateRequest('personToReplace', v)
+                  }
+                  options={directory.people}
+                />
+              </>
+            )}
+
+            <ChoiceGroup
+              label="Location Assignment"
+              options={[
+                'Alabang',
+                'Makati',
+                'Cebu',
+                'Japan',
+                'China',
+                'Others',
+              ]}
+              selected={request.locations}
+              onChange={(v) => updateRequest('locations', v)}
+              multiple
+            />
+
+            {request.locations.includes('Others') && (
+              <MultiEntry
+                label="Other Locations"
+                values={request.otherLocations}
+                setValues={(v) =>
+                  updateRequest('otherLocations', v)
+                }
+                placeholder="Enter a location and press Add"
+              />
+            )}
+
+            <SearchField
+              label="Project Name *"
+              value={request.projectName}
+              onChange={(v) => updateRequest('projectName', v)}
+              options={directory.projects}
+              required
+            />
+
+            <SearchField
+              label="Business Unit *"
+              value={request.businessUnit}
+              onChange={(v) => updateRequest('businessUnit', v)}
+              options={directory.businessUnits}
+              required
+            />
+
+            <TextArea
+              label="Project Description"
+              value={request.projectDescription}
+              onChange={(v) =>
+                updateRequest('projectDescription', v)
+              }
+              placeholder="Briefly describe the project or business need."
+            />
+          </div>
+        )}
+
+        {/* STEP 2: RESOURCE REQUIREMENTS */}
+        {step === 1 && (
+          <div className="vf-grid">
+            <SearchField
+              label="Position Title / Services Required *"
+              value={resource.title}
+              onChange={(v) => updateResource('title', v)}
+              options={directory.positions}
+              required
+            />
+
+            <label className="vf-field">
+              <span>Seniority Level</span>
+              <select
+                value={resource.seniority}
+                onChange={(e) =>
+                  updateResource('seniority', e.target.value)
+                }
+              >
+                <option value="">Select level</option>
+                {['Junior', 'Intermediate', 'Senior', 'Lead'].map(
+                  (x) => (
+                    <option key={x}>{x}</option>
+                  ),
+                )}
+              </select>
+            </label>
+
+            <PracticeSelector
+              selected={resource.practices}
+              onChange={(v) => updateResource('practices', v)}
+            />
+
+            {resource.practices.includes('Other') && (
+              <MultiEntry
+                label="Other Practices"
+                values={resource.otherPractices}
+                setValues={(v) =>
+                  updateResource('otherPractices', v)
+                }
+                placeholder="Enter another practice"
+              />
+            )}
+
+            <TextField
+              label="Number of Resources Needed *"
+              type="number"
+              min="1"
+              value={resource.headcount}
+              onChange={(v) => updateResource('headcount', v)}
+              required
+            />
+
+            <TextField
+              label="Start Date *"
+              type="date"
+              value={resource.startDate}
+              onChange={(v) => updateResource('startDate', v)}
+              required
+            />
+
+            <TextField
+              label="Duration"
+              type="number"
+              min="1"
+              value={resource.duration}
+              onChange={(v) => updateResource('duration', v)}
+              placeholder="e.g. 2"
+            />
+
+            <label className="vf-field">
+              <span>Duration Unit</span>
+              <select
+                value={resource.durationUnit}
+                onChange={(e) =>
+                  updateResource('durationUnit', e.target.value)
+                }
+              >
+                {['Days', 'Weeks', 'Months', 'Years'].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
+
+        {/* STEP 3: QUALIFICATIONS */}
+        {step === 2 && (
+          <div className="vf-stack">
+            <p className="vf-section-description">
+              Add each qualification separately and classify it as a
+              skill, experience requirement, or other qualification.
+              Required items are used as mandatory screening criteria.
+              Preferred items are additional advantages.
+            </p>
+
+            <RequirementBuilder
+              title="Required Qualifications"
+              description="Qualifications applicants are expected to meet."
+              requirements={mandatory}
+              onChange={setMandatory}
+            />
+
+            <RequirementBuilder
+              title="Preferred Qualifications"
+              description="Additional qualifications that are advantageous."
+              requirements={preferred}
+              onChange={setPreferred}
+            />
+
+            <TextArea
+              label="Role / Job Description"
+              value={roleDescription}
+              onChange={setRoleDescription}
+              placeholder="Describe the responsibilities, scope, and expected deliverables."
+            />
+          </div>
+        )}
+
+        {/* STEP 4: COMPENSATION & INTERVIEW */}
+        {step === 3 && (
+          <div className="vf-stack">
+            <div className="vf-repeat-block">
+              <h4>Expected Salary / Billing Range</h4>
+
+              <div className="vf-grid">
+                <TextField
+                  label="Minimum Amount"
+                  type="number"
+                  min="0"
+                  value={salary.min}
+                  onChange={(v) => updateSalary('min', v)}
+                  placeholder="e.g. 25000"
+                />
+
+                <TextField
+                  label="Maximum Amount"
+                  type="number"
+                  min="0"
+                  value={salary.max}
+                  onChange={(v) => updateSalary('max', v)}
+                  placeholder="e.g. 35000"
+                />
+
+                <label className="vf-field">
+                  <span>Currency</span>
+                  <select
+                    value={salary.currency}
+                    onChange={(e) =>
+                      updateSalary('currency', e.target.value)
+                    }
+                  >
+                    <option>PHP</option>
+                    <option>USD</option>
+                    <option>JPY</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+
+                <label className="vf-field">
+                  <span>Billing Period</span>
+                  <select
+                    value={salary.period}
+                    onChange={(e) =>
+                      updateSalary('period', e.target.value)
+                    }
+                  >
+                    {['Day', 'Week', 'Month', 'Year'].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <ChoiceGroup
+                  label="Inclusive of Allowances?"
+                  options={['Yes', 'No']}
+                  selected={[salary.inclusiveAllowance]}
+                  onChange={(v) =>
+                    updateSalary('inclusiveAllowance', v[0] ?? 'Yes')
+                  }
+                />
+
+                <TextArea
+                  label="Compensation Notes"
+                  value={salary.notes}
+                  onChange={(v) => updateSalary('notes', v)}
+                  placeholder="Additional compensation details"
+                />
+              </div>
+            </div>
+
+            <div className="vf-repeat-block">
+              <div className="vf-repeat-heading">
+                <div>
+                  <h4>Designated Interviewer(s) from BU</h4>
+                  <p>
+                    Search the employee list or enter a name manually.
+                    Multiple interviewers are supported.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="vf-add"
+                  onClick={() =>
+                    addListItem(interviewers, setInterviewers)
+                  }
+                >
+                  <Plus size={15} /> Add interviewer
+                </button>
+              </div>
+
+              {interviewers.map((v, i) => (
+                <div className="vf-repeat-row" key={i}>
+                  <input
+                    list="vf-interviewer-directory"
+                    value={v}
+                    onChange={(e) =>
+                      updateList(
+                        interviewers,
+                        setInterviewers,
+                        i,
+                        e.target.value,
+                      )
+                    }
+                    placeholder="Search or enter interviewer name"
+                  />
+
+                  <button
+                    type="button"
+                    className="vf-icon-action"
+                    onClick={() =>
+                      removeListItem(
+                        interviewers,
+                        setInterviewers,
+                        i,
+                      )
+                    }
+                    aria-label="Remove interviewer"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+
+              <datalist id="vf-interviewer-directory">
+                {directory.people.map((x) => (
+                  <option key={x} value={x} />
+                ))}
+              </datalist>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 5: APPROVALS & CLASSIFICATION */}
+        {step === 4 && (
+          <div className="vf-stack">
+            <div className="vf-grid">
+              <ChoiceGroup
+                label="Billing Classification"
+                options={['Billable (RMM)', 'Non-Billable (DevGen)']}
+                selected={classification.billing ? [classification.billing] : []}
+                onChange={(v) => updateClassification('billing', v[0] ?? '')}
+              />
+
+              <ChoiceGroup
+                label="Budget Classification"
+                options={['Budgeted', 'Non-Budgeted']}
+                selected={classification.budget ? [classification.budget] : []}
+                onChange={(v) => updateClassification('budget', v[0] ?? '')}
+              />
+
+              <ChoiceGroup
+                label="SRB Approved?"
+                options={['Yes', 'No']}
+                selected={classification.srb ? [classification.srb] : []}
+                onChange={(v) => updateClassification('srb', v[0] ?? '')}
+              />
+            </div>
+
+            <div className="vf-approval-notice vf-full">
+              <div className="vf-approval-notice-icon">
+                <CheckCircle2 size={18} />
+              </div>
+              <div>
+                <strong>Approval details are completed after submission</strong>
+                <p>
+                  The approver's name, position, approval date, and signature
+                  or approval reference will be recorded in the post-submission
+                  approval workflow by authorized personnel. These fields are
+                  intentionally not editable in this request form.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 6: INTERNAL TRACKING */}
+        {step === 5 && (
+          <div className="vf-stack">
+            <div className="vf-notice">
+              RD Internal Tracking — intended for authorized RD
+              personnel. Authentication and role-based field locking
+              must be enforced through backend access control.
+            </div>
+
+            <div className="vf-grid">
+              <SearchField
+                label="Person-in-Charge (RD)"
+                value={tracking.personInCharge}
+                onChange={(v) =>
+                  updateTracking('personInCharge', v)
+                }
+                options={directory.people}
+              />
+
+              <SearchField
+                label="Received By"
+                value={tracking.receivedBy}
+                onChange={(v) => updateTracking('receivedBy', v)}
+                options={directory.people}
+              />
+
+              <TextField
+                label="Received Date"
+                type="date"
+                value={tracking.receivedDate}
+                onChange={(v) =>
+                  updateTracking('receivedDate', v)
+                }
+              />
+
+              <SearchField
+                label="Noted By"
+                value={tracking.notedBy}
+                onChange={(v) => updateTracking('notedBy', v)}
+                options={directory.people}
+              />
+
+              <TextField
+                label="Noted Date"
+                type="date"
+                value={tracking.notedDate}
+                onChange={(v) => updateTracking('notedDate', v)}
+              />
+
+              <label className="vf-field">
+                <span>Status (RD tracking)</span>
+                <input
+                  type="text"
+                  value="Open"
+                  disabled
+                  readOnly
+                />
+                <small>
+                  New vacancies are automatically assigned Open status.
+                  Status changes are available when editing an existing
+                  vacancy.
+                </small>
+              </label>
+
+              <label className="vf-field">
+                <span>Priority</span>
+                <select
+                  value={tracking.priority}
+                  onChange={(e) =>
+                    updateTracking('priority', e.target.value)
+                  }
+                >
+                  {['High', 'Mid', 'Low'].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+
+              <TextArea
+                label="Remarks"
+                value={tracking.remarks}
+                onChange={(v) => updateTracking('remarks', v)}
+                placeholder="Internal RD notes"
+              />
+            </div>
+          </div>
+        )}
+
+        {notice && (
+          <div className="vf-notice">
+            <CheckCircle2 size={17} /> {notice}
+          </div>
+        )}
+
+        <div className="vf-footer">
+          <button
+            type="button"
+            className="vf-secondary"
+            onClick={
+              step === 0
+                ? onCancel
+                : () => {
+                    setNotice('');
+                    setStep((s) => s - 1);
+                  }
+            }
+          >
+            {step === 0 ? 'Cancel' : 'Previous'}
+          </button>
+
+          <button
+            type="button"
+            className="vf-save"
+            onClick={saveDraft}
+          >
+            Save Draft
+          </button>
+
+          {step < sections.length - 1 ? (
+            <button
+              type="button"
+              className="vf-primary"
+              onClick={next}
+            >
+              Next Section <ArrowRight size={16} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="vf-primary"
+              onClick={submit}
+            >
+              Submit for Review <Check size={16} />
+            </button>
+          )}
+        </div>
+
+        <p className="vf-disclaimer">
+          Prototype only — data remains in page state. Employee
+          suggestions are sample values, not a live employee directory.
+          File selection is local only; backend storage, authentication,
+          role-based permissions, and approval routing are not connected.
+        </p>
+      </section>
+    </div>
+  );
 }
