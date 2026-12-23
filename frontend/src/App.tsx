@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import VacancyForm from './VacancyForm';
 import Login from './Login';
+import AIScreening from './AIScreening';
+
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness,
   Check, CheckCircle2, ChevronDown, CircleHelp, Clock3, Eye,
@@ -355,10 +357,11 @@ function App() {
               Dashboard figures are sample data for demonstration purposes.
             </p>
           </div>
+        ) : page === 'Create Job Vacancy' ? (
+          <VacancyForm onCancel={() => goTo('Job Vacancies')} />
+        ) : page === 'AI Screening' ? (
+          <AIScreening applications={applicationRecords} />
         ) : (
-          page === 'Create Job Vacancy' ? (
-            <VacancyForm onCancel={() => goTo('Job Vacancies')} />
-          ) : (
           <PagePlaceholder
             page={page}
             query={query}
@@ -366,7 +369,6 @@ function App() {
             onAction={action}
             onCreateVacancy={() => goTo('Create Job Vacancy')}
           />
-          )
         )}
       </main>
 
@@ -380,7 +382,7 @@ const pageDescriptions: Record<Page, string> = {
   "Job Vacancies": "Manage job vacancies and resource requirements.",
   "Create Job Vacancy": "Create and configure a new job vacancy using the Resource Requisition Form.",
   Applicants: "Manage vacancy applications and centralized applicant profiles.",
-  "AI Screening": "Review AI-assisted resume analysis and candidate matching.",
+  "AI Screening": "Evaluate applicant alignment with approved vacancy requirements and record HR assessments.",
   "Reports & Analytics": "View recruitment and screening reports.",
 };
 
