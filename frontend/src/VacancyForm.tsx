@@ -517,8 +517,8 @@ function RequirementBuilder({
                 item.category === 'Skills'
                   ? 'e.g. JavaScript, HTML, CSS'
                   : item.category === 'Experience'
-                    ? 'e.g. 2–3 years of web development experience'
-                    : 'e.g. Bachelor’s degree in Computer Science'
+                    ? 'e.g. 2ΓÇô3 years of web development experience'
+                    : 'e.g. BachelorΓÇÖs degree in Computer Science'
               }
             />
           </label>
@@ -1251,7 +1251,7 @@ export default function VacancyForm({ onCancel }: Props) {
         {step === 2 && (
           <div className="vf-stack">
             <div className="vf-notice">
-              RD Internal Tracking — intended for authorized RD
+              RD Internal Tracking ΓÇö intended for authorized RD
               personnel. Authentication and role-based field locking
               must be enforced through backend access control.
             </div>
@@ -1354,60 +1354,60 @@ export default function VacancyForm({ onCancel }: Props) {
             <section className="vf-review-section">
               <div className="vf-review-section-heading"><h4>Request Information</h4><button type="button" onClick={() => { setNotice(''); setStep(1); }}>Edit</button></div>
               <div className="vf-review-grid">
-                <div><span>Tracking No.</span><strong>{request.trackingNo || '—'}</strong></div>
-                <div><span>Requested By</span><strong>{request.requestedBy || '—'}</strong></div>
-                <div><span>Date of Request</span><strong>{request.requestDate || '—'}</strong></div>
-                <div><span>Type of Engagement</span><strong>{request.engagement || '—'}</strong></div>
-                <div><span>Type of Sourcing</span><strong>{request.sourcing || '—'}</strong></div>
-                <div><span>Type of Request</span><strong>{request.requestType || '—'}</strong></div>
-                {request.requestType === 'Replacement' && <><div><span>Replacement Due To</span><strong>{request.replacementReasons.join(', ') || '—'}</strong></div><div><span>Person to Replace</span><strong>{request.personToReplace || '—'}</strong></div></>}
-                <div><span>Location Assignment</span><strong>{[...request.locations, ...request.otherLocations].join(', ') || '—'}</strong></div>
-                <div><span>Project Name</span><strong>{request.projectName || '—'}</strong></div>
-                <div><span>Business Unit</span><strong>{request.businessUnit || '—'}</strong></div>
-                <div className="vf-review-full"><span>Project Description</span><strong>{request.projectDescription || '—'}</strong></div>
+                <div><span>Tracking No.</span><strong>{request.trackingNo || 'ΓÇö'}</strong></div>
+                <div><span>Requested By</span><strong>{request.requestedBy || 'ΓÇö'}</strong></div>
+                <div><span>Date of Request</span><strong>{request.requestDate || 'ΓÇö'}</strong></div>
+                <div><span>Type of Engagement</span><strong>{request.engagement || 'ΓÇö'}</strong></div>
+                <div><span>Type of Sourcing</span><strong>{request.sourcing || 'ΓÇö'}</strong></div>
+                <div><span>Type of Request</span><strong>{request.requestType || 'ΓÇö'}</strong></div>
+                {request.requestType === 'Replacement' && <><div><span>Replacement Due To</span><strong>{request.replacementReasons.join(', ') || 'ΓÇö'}</strong></div><div><span>Person to Replace</span><strong>{request.personToReplace || 'ΓÇö'}</strong></div></>}
+                <div><span>Location Assignment</span><strong>{[...request.locations, ...request.otherLocations].join(', ') || 'ΓÇö'}</strong></div>
+                <div><span>Project Name</span><strong>{request.projectName || 'ΓÇö'}</strong></div>
+                <div><span>Business Unit</span><strong>{request.businessUnit || 'ΓÇö'}</strong></div>
+                <div className="vf-review-full"><span>Project Description</span><strong>{request.projectDescription || 'ΓÇö'}</strong></div>
               </div>
             </section>
 
             <section className="vf-review-section">
               <div className="vf-review-section-heading"><h4>Resource Requirements & Qualifications</h4><button type="button" onClick={() => { setNotice(''); setStep(1); }}>Edit</button></div>
               <div className="vf-review-grid">
-                <div><span>Position Title / Services Required</span><strong>{resource.title || '—'}</strong></div>
-                <div><span>Seniority Level</span><strong>{resource.seniority || '—'}</strong></div>
-                <div><span>Practice</span><strong>{[...resource.practices.filter(x => x !== 'Other'), ...resource.otherPractices].join(', ') || '—'}</strong></div>
-                <div><span>Number of Resources Needed</span><strong>{resource.headcount || '—'}</strong></div>
-                <div><span>Start Date</span><strong>{resource.startDate || '—'}</strong></div>
-                <div><span>Duration</span><strong>{resource.duration ? `${resource.duration} ${resource.durationUnit}` : '—'}</strong></div>
-                <div className="vf-review-full"><span>Required Qualifications</span><strong>{mandatory.filter(x => x.description.trim()).map(x => `${x.category}: ${x.description}`).join(' · ') || '—'}</strong></div>
-                <div className="vf-review-full"><span>Preferred Qualifications</span><strong>{preferred.filter(x => x.description.trim()).map(x => `${x.category}: ${x.description}`).join(' · ') || '—'}</strong></div>
-                <div className="vf-review-full"><span>Role / Job Description</span><strong>{roleDescription || '—'}</strong></div>
+                <div><span>Position Title / Services Required</span><strong>{resource.title || 'ΓÇö'}</strong></div>
+                <div><span>Seniority Level</span><strong>{resource.seniority || 'ΓÇö'}</strong></div>
+                <div><span>Practice</span><strong>{[...resource.practices.filter(x => x !== 'Other'), ...resource.otherPractices].join(', ') || 'ΓÇö'}</strong></div>
+                <div><span>Number of Resources Needed</span><strong>{resource.headcount || 'ΓÇö'}</strong></div>
+                <div><span>Start Date</span><strong>{resource.startDate || 'ΓÇö'}</strong></div>
+                <div><span>Duration</span><strong>{resource.duration ? `${resource.duration} ${resource.durationUnit}` : 'ΓÇö'}</strong></div>
+                <div className="vf-review-full"><span>Required Qualifications</span><strong>{mandatory.filter(x => x.description.trim()).map(x => `${x.category}: ${x.description}`).join(' ┬╖ ') || 'ΓÇö'}</strong></div>
+                <div className="vf-review-full"><span>Preferred Qualifications</span><strong>{preferred.filter(x => x.description.trim()).map(x => `${x.category}: ${x.description}`).join(' ┬╖ ') || 'ΓÇö'}</strong></div>
+                <div className="vf-review-full"><span>Role / Job Description</span><strong>{roleDescription || 'ΓÇö'}</strong></div>
               </div>
             </section>
 
             <section className="vf-review-section">
               <div className="vf-review-section-heading"><h4>Compensation, Interview & Classification</h4><button type="button" onClick={() => { setNotice(''); setStep(1); }}>Edit</button></div>
               <div className="vf-review-grid">
-                <div><span>Expected Salary / Billing Range</span><strong>{salary.min || salary.max ? `${salary.currency} ${salary.min || '—'} – ${salary.max || '—'} / ${salary.period}` : '—'}</strong></div>
+                <div><span>Expected Salary / Billing Range</span><strong>{salary.min || salary.max ? `${salary.currency} ${salary.min || 'ΓÇö'} ΓÇô ${salary.max || 'ΓÇö'} / ${salary.period}` : 'ΓÇö'}</strong></div>
                 <div><span>Inclusive of Allowances</span><strong>{salary.inclusiveAllowance}</strong></div>
-                <div><span>Compensation Notes</span><strong>{salary.notes || '—'}</strong></div>
-                <div><span>Designated Interviewer(s) from BU</span><strong>{interviewers.filter(Boolean).join(', ') || '—'}</strong></div>
-                <div><span>Billing Classification</span><strong>{classification.billing || '—'}</strong></div>
-                <div><span>Budget Classification</span><strong>{classification.budget || '—'}</strong></div>
-                <div><span>SRB Approved?</span><strong>{classification.srb || '—'}</strong></div>
+                <div><span>Compensation Notes</span><strong>{salary.notes || 'ΓÇö'}</strong></div>
+                <div><span>Designated Interviewer(s) from BU</span><strong>{interviewers.filter(Boolean).join(', ') || 'ΓÇö'}</strong></div>
+                <div><span>Billing Classification</span><strong>{classification.billing || 'ΓÇö'}</strong></div>
+                <div><span>Budget Classification</span><strong>{classification.budget || 'ΓÇö'}</strong></div>
+                <div><span>SRB Approved?</span><strong>{classification.srb || 'ΓÇö'}</strong></div>
               </div>
             </section>
 
             <section className="vf-review-section">
               <div className="vf-review-section-heading"><h4>HR Tracking</h4><button type="button" onClick={() => { setNotice(''); setStep(2); }}>Edit</button></div>
               <div className="vf-review-grid">
-                <div><span>Assigned HR Personnel</span><strong>{assignedPersonnel.join(', ') || '—'}</strong></div>
-                <div><span>Person-in-Charge</span><strong>{tracking.personInCharge || '—'}</strong></div>
-                <div><span>Received By</span><strong>{tracking.receivedBy || '—'}</strong></div>
-                <div><span>Received Date</span><strong>{tracking.receivedDate || '—'}</strong></div>
-                <div><span>Noted By</span><strong>{tracking.notedBy || '—'}</strong></div>
-                <div><span>Noted Date</span><strong>{tracking.notedDate || '—'}</strong></div>
+                <div><span>Assigned HR Personnel</span><strong>{assignedPersonnel.join(', ') || 'ΓÇö'}</strong></div>
+                <div><span>Person-in-Charge</span><strong>{tracking.personInCharge || 'ΓÇö'}</strong></div>
+                <div><span>Received By</span><strong>{tracking.receivedBy || 'ΓÇö'}</strong></div>
+                <div><span>Received Date</span><strong>{tracking.receivedDate || 'ΓÇö'}</strong></div>
+                <div><span>Noted By</span><strong>{tracking.notedBy || 'ΓÇö'}</strong></div>
+                <div><span>Noted Date</span><strong>{tracking.notedDate || 'ΓÇö'}</strong></div>
                 <div><span>Status</span><strong>{tracking.status}</strong></div>
                 <div><span>Priority</span><strong>{tracking.priority}</strong></div>
-                <div className="vf-review-full"><span>Remarks</span><strong>{tracking.remarks || '—'}</strong></div>
+                <div className="vf-review-full"><span>Remarks</span><strong>{tracking.remarks || 'ΓÇö'}</strong></div>
               </div>
             </section>
           </div>
