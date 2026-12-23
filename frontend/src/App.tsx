@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import VacancyForm from './VacancyForm';
+import Login from './Login';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness,
   Check, CheckCircle2, ChevronDown, CircleHelp, Clock3, Eye,
@@ -40,6 +41,7 @@ const activities = [
 ];
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [page, setPage] = useState<Page>('Dashboard');
   const [mobileNav, setMobileNav] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -53,6 +55,10 @@ function App() {
   };
 
   const action = (name: string) => setModal(name);
+
+  if (!isAuthenticated) {
+  return <Login onLogin={() => setIsAuthenticated(true)} />;
+}
 
   return (
     <div className="app-shell">
@@ -146,7 +152,14 @@ function App() {
                   <button onClick={() => action('Account Settings')}>
                     <Settings size={15} /> Account settings
                   </button>
-                  <button onClick={() => action('Sign out')}>Sign out</button>
+                  <button
+                    onClick={() => {
+                      setIsAuthenticated(false);
+                      setShowProfile(false);
+                    }}
+                  >
+                    Sign out
+                </button>
                 </div>
               )}
             </div>
