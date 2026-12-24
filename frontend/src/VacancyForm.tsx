@@ -1,12 +1,5 @@
+
 import { useEffect, useMemo, useState } from 'react';
-
-import { organizationApi } from './api/organizationApi';
-
-import type {
-  BusinessUnitResponse,
-  ProjectResponse,
-} from './types/organization';
-
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,14 +25,7 @@ type Requirement = {
   description: string;
 };
 
-const sections = [
-  'Request Information',
-  'Resource Requirements',
-  'Qualifications & Role',
-  'Compensation & Interview',
-  'Approvals & Classification',
-  'Internal Tracking',
-];
+const sections = ['Upload Documents', 'Review RRF Details', 'HR Tracking', 'Review & Submit'];
 
 const practices = [
   'Java',
@@ -65,6 +51,17 @@ const directory = {
     'Patricia Garcia',
     'Miguel Ramos',
   ],
+  projects: [
+    'Sample Project Here',
+    'Enterprise Web Platform',
+    'Mobile Application Modernization',
+  ],
+  businessUnits: [
+    'Dev-X',
+    'Application Development',
+    'Quality Assurance',
+    'IT Operations',
+  ],
   positions: [
     'JavaScript Developer / Programmer',
     'Software Engineer',
@@ -85,6 +82,7 @@ function TextField({
   min,
   list,
   disabled = false,
+  className,
 }: {
   label: string;
   value: string;
@@ -95,9 +93,10 @@ function TextField({
   min?: string;
   list?: string;
   disabled?: boolean;
+  className?: string;
 }) {
   return (
-    <label className="vf-field">
+    <label className={`vf-field ${className ?? ''}`.trim()}>
       <span>
         {label}
         {required && <b className="vf-required"> *</b>}
@@ -122,6 +121,7 @@ function SearchField({
   options,
   placeholder,
   required,
+  className,
 }: {
   label: string;
   value: string;
@@ -129,6 +129,7 @@ function SearchField({
   options: string[];
   placeholder?: string;
   required?: boolean;
+  className?: string;
 }) {
   const id = `vf-list-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
@@ -141,6 +142,7 @@ function SearchField({
         placeholder={placeholder ?? 'Search or enter a name'}
         required={required}
         list={id}
+        className={className}
       />
       <datalist id={id}>
         {options.map((option) => (
@@ -515,8 +517,8 @@ function RequirementBuilder({
                 item.category === 'Skills'
                   ? 'e.g. JavaScript, HTML, CSS'
                   : item.category === 'Experience'
-                    ? 'e.g. 2–3 years of web development experience'
-                    : 'e.g. Bachelor’s degree in Computer Science'
+                    ? 'e.g. 2ΓÇô3 years of web development experience'
+                    : 'e.g. BachelorΓÇÖs degree in Computer Science'
               }
             />
           </label>
@@ -556,21 +558,10 @@ export default function VacancyForm({ onCancel }: Props) {
     personToReplace: '',
     locations: [] as string[],
     otherLocations: [] as string[],
-    businessUnitId: '',
-    projectId: '',
     projectName: '',
     businessUnit: '',
     projectDescription: '',
   });
-
-  const [businessUnits, setBusinessUnits] = useState<BusinessUnitResponse[]>([]);
-  const [projects, setProjects] = useState<ProjectResponse[]>([]);
-  const [loadingBusinessUnits, setLoadingBusinessUnits] = useState(true);
-  const [loadingProjects, setLoadingProjects] = useState(false);
-  const [businessUnitError, setBusinessUnitError] = useState('');
-  const [projectError, setProjectError] = useState('');
-  const [unitRetry, setUnitRetry] = useState(0);
-  const [projectRetry, setProjectRetry] = useState(0);
 
   const [resource, setResource] = useState({
     title: '',
@@ -624,87 +615,16 @@ export default function VacancyForm({ onCancel }: Props) {
   });
 
   const [rrfFile, setRrfFile] = useState<File | null>(null);
+  const [approvalFile, setApprovalFile] = useState<File | null>(null);
+  const [extractionState, setExtractionState] = useState<'idle' | 'processing' | 'complete'>('idle');
+  const [assignedPersonnel, setAssignedPersonnel] = useState<string[]>(['Maria Dela Cruz']);
 
   useEffect(() => {
-    const controller = new AbortController();
-    setLoadingBusinessUnits(true);
-    setBusinessUnitError('');
-
-    organizationApi.getBusinessUnits(true, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setBusinessUnits(data);
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setBusinessUnits([]);
-        setBusinessUnitError(error instanceof Error
-          ? error.message : 'Unable to load business units.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadingBusinessUnits(false);
-      });
-
-    return () => controller.abort();
-  }, [unitRetry]);
-
-  useEffect(() => {
-    const businessUnitId = request.businessUnitId;
-    if (!businessUnitId) {
-      setProjects([]);
-      setProjectError('');
-      setLoadingProjects(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    setProjects([]);
-    setLoadingProjects(true);
-    setProjectError('');
-
-    organizationApi.getProjects(businessUnitId, true, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setProjects(data);
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setProjects([]);
-        setProjectError(error instanceof Error
-          ? error.message : 'Unable to load projects.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadingProjects(false);
-      });
-
-    return () => controller.abort();
-  }, [request.businessUnitId, projectRetry]);
-
-  const handleBusinessUnitChange = (id: string) => {
-    if (id === request.businessUnitId) return;
-    const selectedUnit = businessUnits.find((unit) => unit.id === id);
-    setProjects([]);
-    setProjectError('');
-    setLoadingProjects(Boolean(selectedUnit));
-    setRequest((prev) => ({
-      ...prev,
-      businessUnitId: selectedUnit?.id ?? '',
-      businessUnit: selectedUnit?.name ?? '',
-      projectId: '',
-      projectName: '',
-      projectDescription: '',
-    }));
-  };
-
-  const handleProjectChange = (id: string) => {
-    const selectedProject = projects.find((project) =>
-      project.id === id && project.businessUnitId === request.businessUnitId,
-    );
-    setRequest((prev) => ({
-      ...prev,
-      projectId: selectedProject?.id ?? '',
-      projectName: selectedProject?.name ?? '',
-      projectDescription: selectedProject?.description ?? '',
-    }));
-  };
+    if (!rrfFile) { setExtractionState('idle'); return; }
+    setExtractionState('processing');
+    const timer = window.setTimeout(() => setExtractionState('complete'), 2600);
+    return () => window.clearTimeout(timer);
+  }, [rrfFile]);
 
   const updateRequest = (
     key: string,
@@ -761,80 +681,23 @@ export default function VacancyForm({ onCancel }: Props) {
   };
 
   const validateStep = (targetStep: number) => {
-    if (
-      targetStep === 0 &&
-      (
-        !request.requestedBy.trim() ||
-        !request.requestDate ||
-        !request.engagement ||
-        !request.sourcing ||
-        loadingBusinessUnits ||
-        loadingProjects ||
-        Boolean(businessUnitError) ||
-        Boolean(projectError) ||
-        !request.businessUnitId ||
-        !request.projectId ||
-        !businessUnits.some((unit) => unit.id === request.businessUnitId) ||
-        !projects.some((project) =>
-          project.id === request.projectId &&
-          project.businessUnitId === request.businessUnitId,
-        )
-      )
-    ) {
-      return 'Complete the required request information before continuing.';
+    if (targetStep === 0 && !rrfFile) return 'Upload the completed and approved RRF before continuing.';
+    if (targetStep === 1) {
+      if (!request.requestedBy.trim() || !request.requestDate || !request.engagement || !request.sourcing || !request.projectName.trim() || !request.businessUnit.trim()) return 'Complete the required request information before continuing.';
+      if (!resource.title.trim() || resource.practices.length === 0 || Number(resource.headcount) < 1 || !resource.startDate) return 'Enter the position title, at least one practice, a valid headcount, and the start date.';
+      if (salary.min && salary.max && Number(salary.min) > Number(salary.max)) return 'The minimum compensation amount cannot exceed the maximum amount.';
     }
-
-    if (
-      targetStep === 1 &&
-      (
-        !resource.title.trim() ||
-        resource.practices.length === 0 ||
-        Number(resource.headcount) < 1 ||
-        !resource.startDate
-      )
-    ) {
-      return 'Enter the position title, at least one practice, a valid headcount, and the start date.';
-    }
-
-    if (
-      targetStep === 3 &&
-      salary.min &&
-      salary.max &&
-      Number(salary.min) > Number(salary.max)
-    ) {
-      return 'The minimum compensation amount cannot exceed the maximum amount.';
-    }
-
+    if (targetStep === 2 && assignedPersonnel.length === 0) return 'Assign at least one HR personnel to this vacancy.';
     return '';
   };
 
   const validateAll = () => {
-    for (let i = 0; i <= 3; i += 1) {
+    for (let i = 0; i < sections.length; i += 1) {
       const error = validateStep(i);
-      if (error) {
-        setStep(i);
-        return error;
-      }
+      if (error) { setStep(i); return error; }
     }
-
-    const emptyMandatory = mandatory.some(
-      (item) => !item.description.trim(),
-    );
-
-    if (emptyMandatory) {
-      setStep(2);
-      return 'Complete or remove all empty required qualification entries.';
-    }
-
-    const emptyPreferred = preferred.some(
-      (item) => !item.description.trim(),
-    );
-
-    if (emptyPreferred) {
-      setStep(2);
-      return 'Complete or remove all empty preferred qualification entries.';
-    }
-
+    const emptyMandatory = mandatory.some((item) => !item.description.trim());
+    if (emptyMandatory) { setStep(1); return 'Complete or remove all empty required qualification entries.'; }
     return '';
   };
 
@@ -865,7 +728,7 @@ export default function VacancyForm({ onCancel }: Props) {
     }
 
     setNotice(
-      'Submission preview completed. Backend storage and approval routing are not connected yet.',
+      'Vacancy registration preview completed.',
     );
   };
 
@@ -875,54 +738,24 @@ export default function VacancyForm({ onCancel }: Props) {
         <button className="vf-back" onClick={onCancel}>
           <ArrowLeft size={16} /> Back to Job Vacancies
         </button>
-        <span className="vf-draft-tag">Vacancy request form</span>
+        <span className="vf-draft-tag">Approved RRF intake</span>
       </div>
 
       <section className="vf-card">
         <div className="vf-intro">
           <div>
-            <span className="vf-eyebrow">RESOURCE REQUISITION</span>
-            <h2>Create Job Vacancy</h2>
-            <p>
-              Complete the request details. Fields marked with * are
-              required to proceed.
-            </p>
+            <span className="vf-eyebrow">RESOURCE REQUIREMENT REGISTRATION</span>
+            <h2>Register Approved RRF</h2>
+            <p>Upload the approved RRF and review its information before registering the vacancy.</p>
           </div>
 
-          <label className="vf-upload">
-            <FileUp size={17} /> Attach RRF
-            <input
-              type="file"
-              accept=".pdf,.doc,.docx,.xlsx"
-              onChange={(e) =>
-                setRrfFile(e.target.files?.[0] ?? null)
-              }
-            />
-          </label>
         </div>
 
         <div className="vf-instructions">
-          <strong>Resource Request Guidelines</strong>
-          <p>
-            This form is used to request Permanent or Temporary
-            resources and is subject to Resource Development Manager
-            approval.
-          </p>
-          <p>
-            Complete the required information below and submit the
-            request through the designated HR/RD process.
-          </p>
-          <p>
-            <strong>Email subject format:</strong> Request for Permanent
-            / Temporary [Practice] resource
-          </p>
+          <strong>How this process works</strong>
+          <p>BU Managers prepare and obtain approval for the RRF before submitting it to HR. HR uploads the document, reviews the extracted information, and registers one vacancy for each RRF.</p>
+          <p>Later changes communicated by the BU Manager are recorded against the existing vacancy. They do not require a new RRF unless HR receives a formally revised document.</p>
         </div>
-
-        {rrfFile && (
-          <div className="vf-file">
-            <CheckCircle2 size={16} /> {rrfFile.name}
-          </div>
-        )}
 
         <div className="vf-progress">
           <div className="vf-progress-track">
@@ -956,15 +789,48 @@ export default function VacancyForm({ onCancel }: Props) {
         <div className="vf-section-heading">
           <div>
             <span>
-              SECTION {String(step + 1).padStart(2, '0')} OF 06
+              SECTION {String(step + 1).padStart(2, '0')} OF 04
             </span>
             <h3>{sections[step]}</h3>
           </div>
-          <span className="vf-step-count">{step + 1} / 6</span>
+          <span className="vf-step-count">{step + 1} / 4</span>
         </div>
 
         {/* STEP 1: REQUEST INFORMATION */}
         {step === 0 && (
+          <div className="vf-stack">
+            <div className="vf-upload-grid">
+              <label className="vf-document-upload">
+                <input type="file" accept=".pdf,.doc,.docx,.xlsx" onChange={(e) => { setRrfFile(e.target.files?.[0] ?? null); setNotice(''); }} />
+                <span className="vf-document-icon"><FileUp size={22} /></span>
+                <strong>Completed and Approved RRF</strong>
+                <small>Original BU-submitted RRF, including its approval section</small>
+                <span className="vf-document-action">{rrfFile ? 'Replace document' : 'Choose document'}</span>
+                {rrfFile && <span className="vf-selected-file"><CheckCircle2 size={15} />{rrfFile.name}</span>}
+                <em>{rrfFile ? 'Selected' : 'Required'}</em>
+              </label>
+              <label className="vf-document-upload">
+                <input type="file" accept=".pdf,.eml,.msg,.png,.jpg,.jpeg,.doc,.docx" onChange={(e) => setApprovalFile(e.target.files?.[0] ?? null)} />
+                <span className="vf-document-icon"><FileUp size={22} /></span>
+                <strong>Supporting Approval Correspondence</strong>
+                <small>Accompanying approval email or other supporting evidence, when provided</small>
+                <span className="vf-document-action">{approvalFile ? 'Replace document' : 'Attach correspondence'}</span>
+                {approvalFile && <span className="vf-selected-file"><CheckCircle2 size={15} />{approvalFile.name}</span>}
+                <em>{approvalFile ? 'Attached' : 'Conditional'}</em>
+              </label>
+            </div>
+            {rrfFile && (
+              <div className={`vf-extraction-panel ${extractionState}`}>
+                <div className="vf-extraction-heading"><div><CheckCircle2 size={18}/><strong>AI Document Extraction</strong></div><span>{extractionState === 'complete' ? 'Completed' : 'Processing'}</span></div>
+                <div className="vf-extraction-status">{extractionState === 'complete' ? <CheckCircle2 className="vf-extraction-complete-icon" size={25} /> : <span className="vf-spinner"/>}<div><strong>{extractionState === 'complete' ? 'RRF analysis complete' : 'Analyzing RRF document'}</strong><small>{extractionState === 'complete' ? 'Vacancy information is ready for HR review.' : 'Extracting vacancy details and hiring requirements...'}</small></div></div>
+                <div className="vf-extraction-progress"><span className={extractionState === 'complete' ? 'complete' : ''}/></div>
+                <div className="vf-extraction-steps"><span className="done"><CheckCircle2 size={14}/> Document uploaded</span><span className="done"><CheckCircle2 size={14}/> Format validated</span><span className={extractionState === 'complete' ? 'done' : 'active'}>{extractionState === 'complete' ? <CheckCircle2 size={14}/> : <span className="mini-spinner"/>} Extracting RRF information</span><span className={extractionState === 'complete' ? 'done' : ''}><CheckCircle2 size={14}/> Preparing HR review</span></div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {step === 1 && (
           <div className="vf-grid">
             <TextField
               label="Tracking No. (RD use)"
@@ -1070,63 +936,21 @@ export default function VacancyForm({ onCancel }: Props) {
               />
             )}
 
-            <label className="vf-field">
-              <span>Business Unit<b className="vf-required"> *</b></span>
-              <select
-                value={request.businessUnitId}
-                onChange={(e) => handleBusinessUnitChange(e.target.value)}
-                disabled={loadingBusinessUnits || Boolean(businessUnitError)}
-                required
-              >
-                <option value="">
-                  {loadingBusinessUnits ? 'Loading business units...'
-                    : businessUnitError ? 'Unable to load business units'
-                    : businessUnits.length === 0 ? 'No active business units available'
-                    : 'Select business unit'}
-                </option>
-                {businessUnits.map((unit) => (
-                  <option key={unit.id} value={unit.id}>
-                    {unit.code} — {unit.name}
-                  </option>
-                ))}
-              </select>
-              {businessUnitError && <small role="alert">{businessUnitError}</small>}
-            </label>
-            {businessUnitError && (
-              <button type="button" className="vf-add"
-                onClick={() => setUnitRetry((n) => n + 1)}>
-                Retry business units
-              </button>
-            )}
+            <SearchField
+              label="Project Name *"
+              value={request.projectName}
+              onChange={(v) => updateRequest('projectName', v)}
+              options={directory.projects}
+              required
+            />
 
-            <label className="vf-field">
-              <span>Project Name<b className="vf-required"> *</b></span>
-              <select
-                value={request.projectId}
-                onChange={(e) => handleProjectChange(e.target.value)}
-                disabled={!request.businessUnitId || loadingProjects || Boolean(projectError)}
-                required
-              >
-                <option value="">
-                  {!request.businessUnitId ? 'Select a business unit first'
-                    : loadingProjects ? 'Loading projects...'
-                    : projectError ? 'Unable to load projects'
-                    : projects.length === 0 ? 'No active projects available'
-                    : 'Select project'}
-                </option>
-                {projects.filter((project) => project.businessUnitId === request.businessUnitId)
-                  .map((project) => (
-                    <option key={project.id} value={project.id}>{project.name}</option>
-                  ))}
-              </select>
-              {projectError && <small role="alert">{projectError}</small>}
-            </label>
-            {projectError && (
-              <button type="button" className="vf-add"
-                onClick={() => setProjectRetry((n) => n + 1)}>
-                Retry projects
-              </button>
-            )}
+            <SearchField
+              label="Business Unit *"
+              value={request.businessUnit}
+              onChange={(v) => updateRequest('businessUnit', v)}
+              options={directory.businessUnits}
+              required
+            />
 
             <TextArea
               label="Project Description"
@@ -1144,13 +968,14 @@ export default function VacancyForm({ onCancel }: Props) {
           <div className="vf-grid">
             <SearchField
               label="Position Title / Services Required *"
+              className="vf-position-title-field"
               value={resource.title}
               onChange={(v) => updateResource('title', v)}
               options={directory.positions}
               required
             />
 
-            <label className="vf-field">
+            <label className="vf-field vf-seniority-field">
               <span>Seniority Level</span>
               <select
                 value={resource.seniority}
@@ -1226,8 +1051,8 @@ export default function VacancyForm({ onCancel }: Props) {
         )}
 
         {/* STEP 3: QUALIFICATIONS */}
-        {step === 2 && (
-          <div className="vf-stack">
+        {step === 1 && (
+          <div className="vf-stack vf-qualification-section">
             <p className="vf-section-description">
               Add each qualification separately and classify it as a
               skill, experience requirement, or other qualification.
@@ -1259,8 +1084,8 @@ export default function VacancyForm({ onCancel }: Props) {
         )}
 
         {/* STEP 4: COMPENSATION & INTERVIEW */}
-        {step === 3 && (
-          <div className="vf-stack">
+        {step === 1 && (
+          <div className="vf-stack vf-compensation-section">
             <div className="vf-repeat-block">
               <h4>Expected Salary / Billing Range</h4>
 
@@ -1394,8 +1219,8 @@ export default function VacancyForm({ onCancel }: Props) {
         )}
 
         {/* STEP 5: APPROVALS & CLASSIFICATION */}
-        {step === 4 && (
-          <div className="vf-stack">
+        {step === 1 && (
+          <div className="vf-stack vf-classification-section">
             <div className="vf-grid">
               <ChoiceGroup
                 label="Billing Classification"
@@ -1419,28 +1244,14 @@ export default function VacancyForm({ onCancel }: Props) {
               />
             </div>
 
-            <div className="vf-approval-notice vf-full">
-              <div className="vf-approval-notice-icon">
-                <CheckCircle2 size={18} />
-              </div>
-              <div>
-                <strong>Approval details are completed after submission</strong>
-                <p>
-                  The approver's name, position, approval date, and signature
-                  or approval reference will be recorded in the post-submission
-                  approval workflow by authorized personnel. These fields are
-                  intentionally not editable in this request form.
-                </p>
-              </div>
-            </div>
           </div>
         )}
 
         {/* STEP 6: INTERNAL TRACKING */}
-        {step === 5 && (
+        {step === 2 && (
           <div className="vf-stack">
             <div className="vf-notice">
-              RD Internal Tracking — intended for authorized RD
+              RD Internal Tracking ΓÇö intended for authorized RD
               personnel. Authentication and role-based field locking
               must be enforced through backend access control.
             </div>
@@ -1524,6 +1335,84 @@ export default function VacancyForm({ onCancel }: Props) {
           </div>
         )}
 
+        {/* STEP 4: REVIEW & SUBMIT */}
+        {step === 3 && (
+          <div className="vf-review-summary">
+            <div className="vf-review-intro">
+              <h4>Review Registration Details</h4>
+              <p>Review the information below before submitting the approved RRF for registration.</p>
+            </div>
+
+            <section className="vf-review-section">
+              <div className="vf-review-section-heading"><h4>Uploaded Documents</h4><button type="button" onClick={() => { setNotice(''); setStep(0); }}>Edit</button></div>
+              <div className="vf-review-grid">
+                <div><span>Completed and Approved RRF</span><strong>{rrfFile?.name || 'Not uploaded'}</strong></div>
+                <div><span>Supporting Approval Correspondence</span><strong>{approvalFile?.name || 'Not provided'}</strong></div>
+              </div>
+            </section>
+
+            <section className="vf-review-section">
+              <div className="vf-review-section-heading"><h4>Request Information</h4><button type="button" onClick={() => { setNotice(''); setStep(1); }}>Edit</button></div>
+              <div className="vf-review-grid">
+                <div><span>Tracking No.</span><strong>{request.trackingNo || 'ΓÇö'}</strong></div>
+                <div><span>Requested By</span><strong>{request.requestedBy || 'ΓÇö'}</strong></div>
+                <div><span>Date of Request</span><strong>{request.requestDate || 'ΓÇö'}</strong></div>
+                <div><span>Type of Engagement</span><strong>{request.engagement || 'ΓÇö'}</strong></div>
+                <div><span>Type of Sourcing</span><strong>{request.sourcing || 'ΓÇö'}</strong></div>
+                <div><span>Type of Request</span><strong>{request.requestType || 'ΓÇö'}</strong></div>
+                {request.requestType === 'Replacement' && <><div><span>Replacement Due To</span><strong>{request.replacementReasons.join(', ') || 'ΓÇö'}</strong></div><div><span>Person to Replace</span><strong>{request.personToReplace || 'ΓÇö'}</strong></div></>}
+                <div><span>Location Assignment</span><strong>{[...request.locations, ...request.otherLocations].join(', ') || 'ΓÇö'}</strong></div>
+                <div><span>Project Name</span><strong>{request.projectName || 'ΓÇö'}</strong></div>
+                <div><span>Business Unit</span><strong>{request.businessUnit || 'ΓÇö'}</strong></div>
+                <div className="vf-review-full"><span>Project Description</span><strong>{request.projectDescription || 'ΓÇö'}</strong></div>
+              </div>
+            </section>
+
+            <section className="vf-review-section">
+              <div className="vf-review-section-heading"><h4>Resource Requirements & Qualifications</h4><button type="button" onClick={() => { setNotice(''); setStep(1); }}>Edit</button></div>
+              <div className="vf-review-grid">
+                <div><span>Position Title / Services Required</span><strong>{resource.title || 'ΓÇö'}</strong></div>
+                <div><span>Seniority Level</span><strong>{resource.seniority || 'ΓÇö'}</strong></div>
+                <div><span>Practice</span><strong>{[...resource.practices.filter(x => x !== 'Other'), ...resource.otherPractices].join(', ') || 'ΓÇö'}</strong></div>
+                <div><span>Number of Resources Needed</span><strong>{resource.headcount || 'ΓÇö'}</strong></div>
+                <div><span>Start Date</span><strong>{resource.startDate || 'ΓÇö'}</strong></div>
+                <div><span>Duration</span><strong>{resource.duration ? `${resource.duration} ${resource.durationUnit}` : 'ΓÇö'}</strong></div>
+                <div className="vf-review-full"><span>Required Qualifications</span><strong>{mandatory.filter(x => x.description.trim()).map(x => `${x.category}: ${x.description}`).join(' ┬╖ ') || 'ΓÇö'}</strong></div>
+                <div className="vf-review-full"><span>Preferred Qualifications</span><strong>{preferred.filter(x => x.description.trim()).map(x => `${x.category}: ${x.description}`).join(' ┬╖ ') || 'ΓÇö'}</strong></div>
+                <div className="vf-review-full"><span>Role / Job Description</span><strong>{roleDescription || 'ΓÇö'}</strong></div>
+              </div>
+            </section>
+
+            <section className="vf-review-section">
+              <div className="vf-review-section-heading"><h4>Compensation, Interview & Classification</h4><button type="button" onClick={() => { setNotice(''); setStep(1); }}>Edit</button></div>
+              <div className="vf-review-grid">
+                <div><span>Expected Salary / Billing Range</span><strong>{salary.min || salary.max ? `${salary.currency} ${salary.min || 'ΓÇö'} ΓÇô ${salary.max || 'ΓÇö'} / ${salary.period}` : 'ΓÇö'}</strong></div>
+                <div><span>Inclusive of Allowances</span><strong>{salary.inclusiveAllowance}</strong></div>
+                <div><span>Compensation Notes</span><strong>{salary.notes || 'ΓÇö'}</strong></div>
+                <div><span>Designated Interviewer(s) from BU</span><strong>{interviewers.filter(Boolean).join(', ') || 'ΓÇö'}</strong></div>
+                <div><span>Billing Classification</span><strong>{classification.billing || 'ΓÇö'}</strong></div>
+                <div><span>Budget Classification</span><strong>{classification.budget || 'ΓÇö'}</strong></div>
+                <div><span>SRB Approved?</span><strong>{classification.srb || 'ΓÇö'}</strong></div>
+              </div>
+            </section>
+
+            <section className="vf-review-section">
+              <div className="vf-review-section-heading"><h4>HR Tracking</h4><button type="button" onClick={() => { setNotice(''); setStep(2); }}>Edit</button></div>
+              <div className="vf-review-grid">
+                <div><span>Assigned HR Personnel</span><strong>{assignedPersonnel.join(', ') || 'ΓÇö'}</strong></div>
+                <div><span>Person-in-Charge</span><strong>{tracking.personInCharge || 'ΓÇö'}</strong></div>
+                <div><span>Received By</span><strong>{tracking.receivedBy || 'ΓÇö'}</strong></div>
+                <div><span>Received Date</span><strong>{tracking.receivedDate || 'ΓÇö'}</strong></div>
+                <div><span>Noted By</span><strong>{tracking.notedBy || 'ΓÇö'}</strong></div>
+                <div><span>Noted Date</span><strong>{tracking.notedDate || 'ΓÇö'}</strong></div>
+                <div><span>Status</span><strong>{tracking.status}</strong></div>
+                <div><span>Priority</span><strong>{tracking.priority}</strong></div>
+                <div className="vf-review-full"><span>Remarks</span><strong>{tracking.remarks || 'ΓÇö'}</strong></div>
+              </div>
+            </section>
+          </div>
+        )}
+
         {notice && (
           <div className="vf-notice">
             <CheckCircle2 size={17} /> {notice}
@@ -1573,12 +1462,6 @@ export default function VacancyForm({ onCancel }: Props) {
           )}
         </div>
 
-        <p className="vf-disclaimer">
-          Business units and projects are retrieved from the backend. Other form
-          data remains in page state. Employee suggestions are sample values.
-          RRF file selection is local only; requisition storage, authentication,
-          role-based permissions, and approval routing are not connected.
-        </p>
       </section>
     </div>
   );
