@@ -2548,3 +2548,369 @@
   }
 }
 
+
+/* ==========================================
+   APPLICANTS PAGE - FILTER AND TABLE REFINEMENTS
+========================================== */
+
+/* Toolbar layout */
+.applicant-toolbar {
+  align-items: flex-start;
+}
+
+.applicant-toolbar .toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+
+.applicant-toolbar .toolbar-actions select {
+  min-width: 145px;
+  max-width: 210px;
+  height: 39px;
+  padding: 0 10px;
+  border: 1px solid #e5e0ec;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #393447;
+  font: 11px Inter, sans-serif;
+}
+
+.applicant-toolbar .toolbar-actions select:focus {
+  border-color: #9c82d5;
+  box-shadow: 0 0 0 3px #8b5cf61a;
+}
+
+.applicant-toolbar .toolbar-actions .primary-button,
+.applicant-toolbar .toolbar-actions .secondary-button {
+  min-height: 39px;
+  white-space: nowrap;
+}
+
+.applicant-reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #eee8fa;
+  color: #653db8;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* Advanced filter panel */
+.advanced-filter-panel {
+  margin: 0 0 15px;
+  padding: 17px 18px;
+  border: 1px solid #e5e0ec;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(35, 48, 92, .025);
+}
+
+.advanced-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.advanced-filter-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.advanced-filter-heading strong {
+  color: #292d43;
+  font-size: 12px;
+}
+
+.advanced-filter-heading small {
+  color: #81899a;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.advanced-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.advanced-filter-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #5e6679;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.advanced-filter-grid input,
+.advanced-filter-grid select {
+  width: 100%;
+  height: 39px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid #dfe4ed;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #34394d;
+  font: 11px Inter, sans-serif;
+}
+
+.advanced-filter-grid input:focus,
+.advanced-filter-grid select:focus {
+  border-color: #9c82d5;
+  box-shadow: 0 0 0 3px #8b5cf61a;
+}
+
+/* Seven-column applications table */
+.applicant-data-table .data-head,
+.applicant-data-table .data-row {
+  grid-template-columns:
+    minmax(145px, 1.12fr)
+    minmax(175px, 1.35fr)
+    minmax(75px, .58fr)
+    minmax(92px, .68fr)
+    minmax(125px, .92fr)
+    minmax(135px, 1fr)
+    minmax(100px, .72fr);
+  gap: 10px;
+}
+
+.applicant-data-table .data-head > span {
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.applicant-data-table .data-row > span,
+.applicant-data-table .data-row > button {
+  min-width: 0;
+}
+
+.applicant-data-table .vacancy-cell small,
+.applicant-data-table .applicant-identity small {
+  overflow-wrap: anywhere;
+}
+
+/* Profile table has six columns */
+.applicant-data-table.profile-data-table .data-head,
+.applicant-data-table.profile-data-table .data-row {
+  grid-template-columns:
+    minmax(155px, 1.25fr)
+    minmax(150px, 1fr)
+    minmax(145px, 1.1fr)
+    minmax(75px, .5fr)
+    minmax(145px, 1fr)
+    minmax(100px, .65fr);
+}
+
+/* Keep filters usable on smaller screens */
+@media (max-width: 1180px) {
+  .applicant-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .applicant-toolbar .search-box {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .applicant-toolbar .toolbar-actions {
+    width: 100%;
+  }
+
+  .applicant-data-table {
+    overflow-x: auto;
+    overflow-y: visible;
+    overscroll-behavior-inline: contain;
+  }
+
+  .applicant-data-table .data-head,
+  .applicant-data-table .data-row {
+    min-width: 1080px;
+  }
+
+  .applicant-data-table.profile-data-table .data-head,
+  .applicant-data-table.profile-data-table .data-row {
+    min-width: 1000px;
+  }
+}
+
+@media (max-width: 760px) {
+  .advanced-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .applicant-toolbar .toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .applicant-toolbar .toolbar-actions select {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .applicant-toolbar .toolbar-actions .primary-button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .advanced-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .advanced-filter-heading {
+    align-items: flex-start;
+  }
+
+  .applicant-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .applicant-toolbar .toolbar-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .applicant-toolbar .toolbar-actions .primary-button {
+    grid-column: auto;
+  }
+
+  .applicant-reset-button {
+    width: 100%;
+  }
+}
+
+
+/* Applicants toolbar: consistent two-row layout across both views */
+.applicant-toolbar-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+
+.applicant-toolbar-layout .applicant-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  min-width: 0;
+}
+
+.applicant-toolbar-layout .applicant-toolbar-primary-row .search-box {
+  width: auto;
+  max-width: none;
+  min-width: 220px;
+  flex: 1 1 auto;
+}
+
+.applicant-toolbar-layout .applicant-sort-actions {
+  flex: 0 0 220px;
+}
+
+.applicant-toolbar-layout .applicant-sort-actions select {
+  width: 100%;
+  max-width: none;
+}
+
+.applicant-toolbar-layout .applicant-filter-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  width: 100%;
+}
+
+.applicant-toolbar-layout .applicant-filter-actions select {
+  flex: 1 1 155px;
+  min-width: 145px;
+  max-width: 230px;
+}
+
+.applicant-toolbar-layout .applicant-filter-actions button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1180px) {
+  .applicant-toolbar-layout .applicant-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .applicant-toolbar-layout .applicant-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .applicant-toolbar-layout .applicant-toolbar-primary-row {
+    align-items: stretch;
+  }
+
+  .applicant-toolbar-layout .applicant-toolbar-primary-row .search-box {
+    min-width: 0;
+  }
+
+  .applicant-toolbar-layout .applicant-sort-actions {
+    flex: 0 0 190px;
+  }
+
+  .applicant-toolbar-layout .applicant-filter-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .applicant-toolbar-layout .applicant-filter-actions select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .applicant-toolbar-layout .applicant-filter-actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .applicant-toolbar-layout .applicant-toolbar-primary-row {
+    flex-direction: column;
+  }
+
+  .applicant-toolbar-layout .applicant-toolbar-primary-row .search-box,
+  .applicant-toolbar-layout .applicant-sort-actions,
+  .applicant-toolbar-layout .applicant-sort-actions select {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 auto;
+  }
+
+  .applicant-toolbar-layout .applicant-filter-actions {
+    grid-template-columns: 1fr;
+  }
+}
