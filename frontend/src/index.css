@@ -2914,3 +2914,221 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* -------------------------------------------------------------------------- */
+/* Activity Log page                                                          */
+/* Supports the ActivityLog component and its search/filter controls in App.tsx */
+/* -------------------------------------------------------------------------- */
+.activity-log-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 10px;
+}
+
+.activity-log-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.activity-log-toolbar .search-box {
+  max-width: none;
+  min-width: 240px;
+  flex: 1;
+}
+
+.activity-log-toolbar select {
+  height: 40px;
+  border: 1px solid #e5e0ec;
+  border-radius: 9px;
+  background: #fff;
+  padding: 0 11px;
+  color: #3b3449;
+  font: 12px Inter, sans-serif;
+}
+
+.activity-log-toolbar .secondary-button {
+  white-space: nowrap;
+}
+
+.activity-log-panel {
+  overflow: hidden;
+}
+
+.activity-log-list {
+  padding: 0 18px 8px;
+}
+
+.activity-log-item {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 135px 125px;
+  align-items: center;
+  gap: 13px;
+  min-height: 82px;
+  border-bottom: 1px solid #eeeaf3;
+}
+
+.activity-log-item:last-child {
+  border-bottom: 0;
+}
+
+.activity-log-marker {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.activity-log-marker.green {
+  background: #eaf8ed;
+  color: #19994a;
+}
+
+.activity-log-marker.purple {
+  background: #f0eaff;
+  color: #7546c6;
+}
+
+.activity-log-marker.blue {
+  background: #eaf4ff;
+  color: #3287d0;
+}
+
+.activity-log-description {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.activity-log-description strong {
+  font-size: 12px;
+  color: #302a3d;
+}
+
+.activity-log-description span,
+.activity-log-description small,
+.activity-log-date span {
+  font-size: 10px;
+  color: #777083;
+}
+
+.activity-log-description small {
+  color: #918a9d;
+}
+
+.activity-log-date {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.activity-log-date strong {
+  font-size: 11px;
+  color: #4c4559;
+}
+
+.activity-log-date span {
+  font-size: 10px;
+}
+
+.activity-log-item .row-action {
+  white-space: nowrap;
+}
+
+.activity-log-page .empty-state {
+  padding: 30px 15px;
+  text-align: center;
+  color: #81798d;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .activity-log-toolbar {
+    align-items: stretch;
+  }
+
+  .activity-log-toolbar .search-box {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .activity-log-toolbar select {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .activity-log-item {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 9px;
+    padding: 12px 0;
+  }
+
+  .activity-log-date {
+    grid-column: 2;
+    flex-direction: row;
+    gap: 9px;
+  }
+
+  .activity-log-item .row-action {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .activity-log-list {
+    padding: 0 12px 8px;
+  }
+}
+
+/* Dashboard KPI card content containment */
+.kpi-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.kpi-info,
+.kpi-label,
+.kpi-detail,
+.kpi-detail > span {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.kpi-label {
+  white-space: normal;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.kpi-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 3px;
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.kpi-detail b {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.kpi-detail > span {
+  overflow-wrap: anywhere;
+}
+
+/* Activity Log return navigation */
+.activity-log-back-row {
+  display: flex;
+  align-items: center;
+}
+
+.activity-log-back {
+  gap: 7px;
+}

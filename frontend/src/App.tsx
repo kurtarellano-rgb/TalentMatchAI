@@ -6,7 +6,7 @@ import AIScreening from './AIScreening';
 import ReportsAnalytics from './ReportsAnalytics';
 
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness,
+  ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness,
   Check, CheckCircle2, ChevronDown, CircleHelp, Clock3, Eye,
   FileSearch, FileUp, Home, List, Menu, Plus, Search, Settings,
   Sparkles, Users, X, Zap, ChartNoAxesColumnIncreasing, Info, Filter,
@@ -18,6 +18,7 @@ type Page =
   | 'Applicants'
   | 'AI Screening'
   | 'Reports & Analytics'
+  | 'Activity Log'
   | 'Create Job Vacancy';
 
 const navItems: { label: Page; icon: typeof Home }[] = [
@@ -26,21 +27,18 @@ const navItems: { label: Page; icon: typeof Home }[] = [
   { label: 'Applicants', icon: Users },
   { label: 'AI Screening', icon: Sparkles },
   { label: 'Reports & Analytics', icon: ChartNoAxesColumnIncreasing },
+  { label: 'Activity Log', icon: List },
 ];
 
-const vacancies = [
-  { role: 'Software QA Engineer', applicants: 48, progress: 75 },
-  { role: 'Technical Support Engineer', applicants: 37, progress: 62 },
-  { role: 'Backend Developer', applicants: 29, progress: 90 },
-  { role: 'HR Associate', applicants: 18, progress: 56 },
-  { role: 'IT Project Manager', applicants: 14, progress: 43 },
-];
-
-const activities = [
-  { icon: Plus, tone: 'green', text: 'New application: Maria Santos - Software QA Engineer', time: '10 min ago' },
-  { icon: Sparkles, tone: 'purple', text: 'AI screening completed: 12 applicants - Backend Developer', time: '28 min ago' },
-  { icon: FileSearch, tone: 'blue', text: 'Document processing completed: 2 applicant resumes', time: '1 hr ago' },
-  { icon: Check, tone: 'green', text: 'Status updated: Juan Dela Cruz - HR Review', time: '2 hr ago' },
+const dashboardActivityEvents = [
+  { id: 'ACT-2026-008', date: '2026-12-18T10:15:00', category: 'Applicant', actor: 'System', description: 'Application received for Miguel Santos', applicant: 'Miguel Santos', applicationId: 'APP-2026-0148', vacancy: 'Backend Developer' },
+  { id: 'ACT-2026-007', date: '2026-12-17T16:40:00', category: 'HR Assessment', actor: 'HR User', description: 'Angela Reyes moved to Shortlisted', applicant: 'Angela Reyes', applicationId: 'APP-2026-0147', vacancy: 'Software QA Engineer' },
+  { id: 'ACT-2026-006', date: '2026-12-17T14:20:00', category: 'AI Screening', actor: 'System', description: 'Screening completed for Carlo Mendoza', applicant: 'Carlo Mendoza', applicationId: 'APP-2026-0146', vacancy: 'JavaScript Developer' },
+  { id: 'ACT-2026-005', date: '2026-12-16T11:05:00', category: 'Resume Processing', actor: 'System', description: 'Resume extraction flagged for manual verification', applicant: 'Danica Flores', applicationId: 'APP-2026-0142', vacancy: 'Software QA Engineer' },
+  { id: 'ACT-2026-004', date: '2026-12-15T15:30:00', category: 'HR Assessment', actor: 'HR User', description: 'Mark Villanueva moved to Shortlisted', applicant: 'Mark Villanueva', applicationId: 'APP-2026-0144', vacancy: 'Technical Support Engineer' },
+  { id: 'ACT-2026-003', date: '2026-12-12T09:45:00', category: 'Applicant', actor: 'System', description: 'Second application received from Miguel Santos', applicant: 'Miguel Santos', applicationId: 'APP-2026-0143', vacancy: 'JavaScript Developer' },
+  { id: 'ACT-2026-002', date: '2026-12-11T13:10:00', category: 'AI Screening', actor: 'System', description: 'Screening exception recorded for Danica Flores; manual verification required', applicant: 'Danica Flores', applicationId: 'APP-2026-0142', vacancy: 'Software QA Engineer' },
+  { id: 'ACT-2026-001', date: '2026-12-10T08:50:00', category: 'Applicant', actor: 'System', description: 'Application received for Rafael Lim', applicant: 'Rafael Lim', applicationId: 'APP-2026-0141', vacancy: 'Backend Developer' },
 ];
 
 function App() {
@@ -175,41 +173,41 @@ function App() {
               <KpiCard
                 icon={Users}
                 tone="purple"
-                label="Total Applicants"
-                value="248"
-                change="+12%"
+                label="Total Applications"
+                value={String(applicationRecords.length)}
+                change="8 records"
                 direction="up"
-                detail="vs. last 30 days"
+                detail="7 unique applicants"
                 onClick={() => goTo('Applicants')}
               />
               <KpiCard
                 icon={BriefcaseBusiness}
                 tone="purple"
                 label="Active Vacancies"
-                value="12"
-                change="+20%"
+                value={String(vacancyOptions.length)}
+                change="5 open roles"
                 direction="up"
-                detail="vs. last 30 days"
+                detail="Across current sample records"
                 onClick={() => goTo('Job Vacancies')}
               />
               <KpiCard
                 icon={CheckCircle2}
                 tone="green"
-                label="Applicants Reviewed"
-                value="64"
-                change="+18%"
+                label="Shortlisted Applicants"
+                value={String(applicationRecords.filter(a => a.status === 'Shortlisted').length)}
+                change="3 decisions"
                 direction="up"
-                detail="vs. last 30 days"
+                detail="HR status: Shortlisted"
                 onClick={() => goTo('Applicants')}
               />
               <KpiCard
                 icon={Clock3}
                 tone="red"
                 label="Pending HR Review"
-                value="27"
-                change="+35%"
+                value={String(applicationRecords.filter(a => ['Under Review', 'For HR Review'].includes(a.status)).length)}
+                change="3 applications"
                 direction="down"
-                detail="vs. last 30 days"
+                detail="Under Review or For HR Review"
                 onClick={() => goTo('Applicants')}
               />
             </section>
@@ -230,25 +228,25 @@ function App() {
                     <span>Screening Progress</span>
                   </div>
 
-                  {vacancies.map((v) => (
+                  {vacancyOptions.map((option) => { const role = option.split(' - ')[0]; const count = applicationRecords.filter(a => a.vacancy === role).length; const screened = applicationRecords.filter(a => a.vacancy === role && a.screening === 'Completed').length; const progress = count ? Math.round((screened / count) * 100) : 0; return (
                     <button
                       className="vacancy-row"
-                      key={v.role}
+                      key={role}
                       onClick={() => {
-                        setQuery(v.role);
+                        setQuery(role);
                         goTo('Job Vacancies');
                       }}
                     >
-                      <span className="role-name">{v.role}</span>
-                      <span className="applicant-count">{v.applicants}</span>
+                      <span className="role-name">{role}</span>
+                      <span className="applicant-count">{count}</span>
                       <span className="progress-cell">
                         <span className="progress-track">
-                          <span style={{ width: `${v.progress}%` }} />
+                          <span style={{ width: `${progress}%` }} />
                         </span>
-                        <b>{v.progress}%</b>
+                        <b>{progress}%</b>
                       </span>
                     </button>
-                  ))}
+                  ); })}
                 </div>
               </div>
 
@@ -261,21 +259,21 @@ function App() {
                     icon={Check}
                     tone="green"
                     label="Screenings Completed"
-                    value="221"
+                    value={String(applicationRecords.filter(a => a.screening === 'Completed').length)}
                     onClick={() => goTo('AI Screening')}
                   />
                   <SummaryRow
                     icon={Eye}
                     tone="purple"
                     label="Candidates for HR Review"
-                    value="27"
+                    value={String(applicationRecords.filter(a => a.screening === 'Completed' && ['Under Review', 'For HR Review'].includes(a.status)).length)}
                     onClick={() => goTo('Applicants')}
                   />
                   <SummaryRow
                     icon={FileSearch}
                     tone="blue"
                     label="Documents Requiring Review"
-                    value="12"
+                    value={String(applicationRecords.filter(a => a.screening === 'Requires Review').length)}
                     onClick={() => goTo('AI Screening')}
                   />
                 </div>
@@ -309,8 +307,8 @@ function App() {
                 </div>
                 <div className="rediscovery-content">
                   <div className="rediscovery-total">
-                    <strong>12</strong>
-                    <p>Documents requiring HR verification</p>
+                    <strong>{applicationRecords.filter(a => a.screening === 'Requires Review').length}</strong>
+                    <p>Applications with screening exceptions</p>
                     <button onClick={() => goTo('AI Screening')}>
                       Review Queue <ArrowRight size={16} />
                     </button>
@@ -319,15 +317,15 @@ function App() {
                     <h3>Processing Overview</h3>
                     <div className="match-row">
                       <span className="match-person"><CheckCircle2 size={15} /></span>
-                      <span><b>221</b> documents processed</span>
+                      <span><b>{applicationRecords.filter(a => a.screening === 'Completed').length}</b> screenings completed</span>
                     </div>
                     <div className="match-row">
                       <span className="match-person"><Clock3 size={15} /></span>
-                      <span><b>12</b> documents requiring review</span>
+                      <span><b>{applicationRecords.filter(a => a.screening === 'Requires Review').length}</b> screening exceptions</span>
                     </div>
                     <div className="match-row">
                       <span className="match-person"><FileSearch size={15} /></span>
-                      <span><b>5</b> documents awaiting processing</span>
+                      <span><b>{applicationRecords.filter(a => a.screening === 'Not Started').length}</b> awaiting screening</span>
                     </div>
                   </div>
                 </div>
@@ -336,18 +334,18 @@ function App() {
               <div className="panel activity-panel">
                 <div className="panel-heading">
                   <h2><List size={21} /> Recent Activities</h2>
-                  <button className="text-link" onClick={() => action('All Activities')}>
+                  <button className="text-link" onClick={() => goTo('Activity Log')}>
                     View All <ArrowRight size={16} />
                   </button>
                 </div>
                 <div className="activity-list">
-                  {activities.map(({ icon: Icon, tone, text, time }) => (
-                    <div className="activity-row" key={text}>
-                      <span className={`activity-icon ${tone}`}>
-                        <Icon size={17} />
+                  {dashboardActivityEvents.slice(0, 4).map((event) => (
+                    <div className="activity-row" key={event.id}>
+                      <span className={`activity-icon ${event.category === 'AI Screening' ? 'purple' : event.category === 'Resume Processing' ? 'blue' : 'green'}`}>
+                        {event.category === 'AI Screening' ? <Sparkles size={17} /> : event.category === 'Resume Processing' ? <FileSearch size={17} /> : <Check size={17} />}
                       </span>
-                      <span className="activity-text">{text}</span>
-                      <time>{time}</time>
+                      <span className="activity-text">{event.description} · {event.vacancy}</span>
+                      <time>{new Date(event.date).toLocaleDateString('en-PH', { day: '2-digit', month: 'short' })}</time>
                     </div>
                   ))}
                 </div>
@@ -355,7 +353,7 @@ function App() {
             </section>
 
             <p className="demo-note">
-              Dashboard figures are sample data for demonstration purposes.
+              Dashboard metrics and activity history are calculated from the current eight sample applications and five vacancy records.
             </p>
           </div>
         ) : page === 'Create Job Vacancy' ? (
@@ -364,6 +362,8 @@ function App() {
           <AIScreening applications={applicationRecords} />
         ) : page === 'Reports & Analytics' ? (
           <ReportsAnalytics applications={applicationRecords} />
+        ) : page === 'Activity Log' ? (
+          <ActivityLog onBack={() => goTo('Dashboard')} onOpenApplication={(applicant, applicationId) => { setQuery(applicationId || applicant); goTo('Applicants'); }} />
         ) : (
           <PagePlaceholder
             page={page}
@@ -387,6 +387,7 @@ const pageDescriptions: Record<Page, string> = {
   Applicants: "Manage vacancy applications and centralized applicant profiles.",
   "AI Screening": "Evaluate applicant alignment with approved vacancy requirements and record HR assessments.",
   "Reports & Analytics": "View recruitment and screening reports.",
+  "Activity Log": "Review a chronological record of recruitment and screening activities.",
 };
 
 function KpiCard({
@@ -473,6 +474,43 @@ const vacancyOptions = [
   'Business Analyst - Business Solutions (Makati)',
   'Technical Support Engineer - IT Operations (Cebu)',
 ];
+
+
+function ActivityLog({ onBack, onOpenApplication }: { onBack: () => void; onOpenApplication: (applicant: string, applicationId: string) => void }) {
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All activity types');
+  const [period, setPeriod] = useState('All dates');
+  const [actor, setActor] = useState('All actors');
+  const events = dashboardActivityEvents.filter(event => {
+    const haystack = [event.id, event.description, event.applicant, event.applicationId, event.vacancy, event.actor, event.category].join(' ').toLowerCase();
+    const matchesSearch = haystack.includes(search.trim().toLowerCase());
+    const matchesCategory = category === 'All activity types' || event.category === category;
+    const matchesActor = actor === 'All actors' || event.actor === actor;
+    const ageDays = (new Date('2026-12-24T23:59:59').getTime() - new Date(event.date).getTime()) / 86400000;
+    const matchesPeriod = period === 'All dates' || (period === 'Last 7 days' ? ageDays <= 7 : ageDays <= 30);
+    return matchesSearch && matchesCategory && matchesActor && matchesPeriod;
+  });
+  return <div className="activity-log-page">
+    <div className="activity-log-back-row"><button className="secondary-button activity-log-back" onClick={onBack}><ArrowLeft size={15}/> Back to Dashboard</button></div>
+    <div className="activity-log-toolbar">
+      <div className="search-box"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search applicant, vacancy, activity, or record ID..."/></div>
+      <select aria-label="Filter activity type" value={category} onChange={e => setCategory(e.target.value)}><option>All activity types</option><option>Applicant</option><option>Resume Processing</option><option>AI Screening</option><option>HR Assessment</option><option>Vacancy</option></select>
+      <select aria-label="Filter activity date" value={period} onChange={e => setPeriod(e.target.value)}><option>All dates</option><option>Last 7 days</option><option>Last 30 days</option></select>
+      <select aria-label="Filter activity actor" value={actor} onChange={e => setActor(e.target.value)}><option>All actors</option><option>HR User</option><option>System</option></select>
+      <button className="secondary-button" onClick={() => { setSearch(''); setCategory('All activity types'); setPeriod('All dates'); setActor('All actors'); }}>Reset filters</button>
+    </div>
+    <div className="panel activity-log-panel">
+      <div className="panel-heading"><h2>Recruitment Activity</h2><span className="record-count">{events.length} events</span></div>
+      {events.length ? <div className="activity-log-list">{events.map(event => <article className="activity-log-item" key={event.id}>
+        <div className={`activity-log-marker ${event.category === 'AI Screening' ? 'purple' : event.category === 'Resume Processing' ? 'blue' : 'green'}`}>{event.category === 'AI Screening' ? <Sparkles size={17}/> : event.category === 'Resume Processing' ? <FileSearch size={17}/> : event.category === 'HR Assessment' ? <CheckCircle2 size={17}/> : <Users size={17}/>}</div>
+        <div className="activity-log-description"><strong>{event.description}</strong><span>{event.category} · {event.actor} · {event.vacancy}</span><small>{event.applicant} · {event.applicationId}</small></div>
+        <div className="activity-log-date"><strong>{new Date(event.date).toLocaleDateString('en-PH', { day: '2-digit', month: 'short', year: 'numeric' })}</strong><span>{new Date(event.date).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' })}</span></div>
+        <button className="row-action" onClick={() => onOpenApplication(event.applicant, event.applicationId)}>View application <ArrowRight size={14}/></button>
+      </article>)}</div> : <div className="empty-state">No activities match the selected filters.</div>}
+    </div>
+    <p className="demo-note">Illustrative activity history generated from the current sample applicant records. This is not a live or security audit log.</p>
+  </div>;
+}
 
 function HelpTip({ text }: { text: string }) {
   return <span className="help-tip" tabIndex={0} aria-label={text}><Info size={14} /><span className="help-tip-popover" role="tooltip">{text}</span></span>;
