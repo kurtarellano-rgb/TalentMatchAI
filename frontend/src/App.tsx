@@ -3,6 +3,7 @@ import { useState } from 'react';
 import VacancyForm from './VacancyForm';
 import Login from './Login';
 import AIScreening from './AIScreening';
+import ReportsAnalytics from './ReportsAnalytics';
 
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness,
@@ -361,6 +362,8 @@ function App() {
           <VacancyForm onCancel={() => goTo('Job Vacancies')} />
         ) : page === 'AI Screening' ? (
           <AIScreening applications={applicationRecords} />
+        ) : page === 'Reports & Analytics' ? (
+          <ReportsAnalytics applications={applicationRecords} />
         ) : (
           <PagePlaceholder
             page={page}

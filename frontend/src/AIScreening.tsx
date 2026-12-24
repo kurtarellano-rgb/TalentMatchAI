@@ -1,13 +1,14 @@
 
 import { useMemo, useState } from 'react';
 import {
-  AlertCircle,
+  AlertTriangle,
+  ArrowDownUp,
   CheckCircle2,
   Clock3,
   FileSearch,
-  Filter,
+  FileText,
   Search,
-  Sparkles,
+  SlidersHorizontal,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -34,7 +35,18 @@ type Props = {
   applications: ScreeningApplication[];
 };
 
-type HRDecision = 'Pending' | 'Proceed to HR Interview' | 'Hold for Clarification' | 'Not Proceeding';
+type HRDecision =
+  | 'Pending'
+  | 'Proceed to HR Interview'
+  | 'Hold for Clarification'
+  | 'Not Proceeding';
+
+type SortOption =
+  | 'newest'
+  | 'oldest'
+  | 'highest-match'
+  | 'lowest-match'
+  | 'name';
 
 const requirementSets: Record<string, string[]> = {
   'Backend Developer': ['Java', 'Spring Boot', 'PostgreSQL', 'REST API'],
@@ -44,11 +56,25 @@ const requirementSets: Record<string, string[]> = {
   'Technical Support Engineer': ['Windows', 'Microsoft 365', 'Networking'],
 };
 
-const initialDecisions: Record<string, HRDecision> = {};
+const normalize = (value: string) =>
+  value.trim().toLowerCase().replace(/\s+/g, ' ');
 
 export default function AIScreening({ applications }: Props) {
   const vacancyNames = useMemo(
     () => [...new Set(applications.map((a) => a.vacancy))].sort(),
+    [applications],
+  );
+
+  const businessUnits = useMemo(
+    () => [...new Set(applications.map((a) => a.businessUnit).filter(Boolean))].sort(),
+    [applications],
+  );
+
+  const locations = useMemo(
+    () =>
+      [...new Set(
+        applications.map((a) => a.location || a.branch).filter(Boolean),
+      )].sort(),
     [applications],
   );
 
@@ -57,97 +83,234 @@ export default function AIScreening({ applications }: Props) {
       ? 'Backend Developer'
       : vacancyNames[0] ?? '',
   );
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [decisions, setDecisions] = useState<Record<string, HRDecision>>(initialDecisions);
-  const [notes, setNotes] = useState<Record<string, string>>({});
-  const [simulatedScreenings, setSimulatedScreenings] = useState<Record<string, number>>({});
 
-  const vacancyApplications = applications.filter(
-    (a) => a.vacancy === selectedVacancy,
+  const [search, setSearch] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [screeningFilter, setScreeningFilter] = useState('All');
+  const [hrFilter, setHrFilter] = useState('All');
+  const [businessUnitFilter, setBusinessUnitFilter] = useState('All');
+  const [locationFilter, setLocationFilter] = useState('All');
+  const [experienceFilter, setExperienceFilter] = useState('All');
+  const [matchFilter, setMatchFilter] = useState('All');
+  const [skillFilter, setSkillFilter] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [decisions, setDecisions] = useState<Record<string, HRDecision>>({});
+  const [notes, setNotes] = useState<Record<string, string>>({});
+
+  const vacancyApplications = useMemo(
+    () => applications.filter((a) => a.vacancy === selectedVacancy),
+    [applications, selectedVacancy],
   );
 
-  const filteredApplications = vacancyApplications.filter((a) => {
-    const matchesSearch = [
-      a.name,
-      a.id,
-      a.applicantId,
-      a.email,
-      a.skills.join(' '),
-    ].join(' ').toLowerCase().includes(search.toLowerCase());
+  const getHRDecision = (application: ScreeningApplication): HRDecision =>
+    decisions[application.id] ?? 'Pending';
 
-    const effectiveStatus = simulatedScreenings[a.id] !== undefined
-      ? 'Completed'
-      : a.screening;
-
-    const matchesStatus =
-      statusFilter === 'All' ||
-      (statusFilter === 'Not Started' && effectiveStatus === 'Not Started') ||
-      (statusFilter === 'Completed' && effectiveStatus === 'Completed') ||
-      (statusFilter === 'Requires Review' && effectiveStatus === 'Requires Review') ||
-      (statusFilter === 'HR Review' && a.status.toLowerCase().includes('review'));
-
-    return matchesSearch && matchesStatus;
-  });
-
-  const selectedApplication =
-    applications.find((a) => a.id === selectedId) ?? null;
+  const requiresHRAttention = (application: ScreeningApplication) =>
+    application.screening === 'Completed' &&
+    getHRDecision(application) === 'Pending';
 
   const completedCount = vacancyApplications.filter(
-    (a) => a.screening === 'Completed' || simulatedScreenings[a.id] !== undefined,
+    (a) => a.screening === 'Completed',
   ).length;
 
   const pendingCount = vacancyApplications.filter(
-    (a) => a.screening === 'Not Started' && simulatedScreenings[a.id] === undefined,
+    (a) => a.screening === 'Not Started',
   ).length;
 
   const reviewCount = vacancyApplications.filter(
-    (a) => a.screening === 'Requires Review' || a.status.toLowerCase().includes('review'),
+    requiresHRAttention,
   ).length;
+
+  const screeningExceptions = vacancyApplications.filter(
+    (a) => a.screening === 'Requires Review' || a.screening === 'Failed',
+  ).length;
+
+  const filteredApplications = useMemo(() => {
+    const query = normalize(search);
+    const skillQuery = normalize(skillFilter);
+
+    const filtered = vacancyApplications.filter((application) => {
+      const searchableText = normalize([
+        application.name,
+        application.id,
+        application.applicantId,
+        application.email,
+        application.skills.join(' '),
+        application.vacancy,
+        application.businessUnit,
+      ].filter(Boolean).join(' '));
+
+      const matchesSearch =
+        !query || searchableText.includes(query);
+
+      const matchesScreening =
+        screeningFilter === 'All' ||
+        application.screening === screeningFilter;
+
+      const decision = getHRDecision(application);
+
+      const matchesHR =
+        hrFilter === 'All' ||
+        (hrFilter === 'Awaiting HR Review' &&
+          requiresHRAttention(application)) ||
+        decision === hrFilter;
+
+      const matchesBusinessUnit =
+        businessUnitFilter === 'All' ||
+        application.businessUnit === businessUnitFilter;
+
+      const applicationLocation =
+        application.location || application.branch;
+
+      const matchesLocation =
+        locationFilter === 'All' ||
+        applicationLocation === locationFilter;
+
+      const years = application.yearsExperience;
+
+      const matchesExperience =
+        experienceFilter === 'All' ||
+        (experienceFilter === 'Less than 2 years' && years < 2) ||
+        (experienceFilter === '2–4 years' && years >= 2 && years <= 4) ||
+        (experienceFilter === '5–7 years' && years >= 5 && years <= 7) ||
+        (experienceFilter === '8+ years' && years >= 8);
+
+      const score = application.match;
+
+      const matchesMatch =
+        matchFilter === 'All' ||
+        (matchFilter === '90% and above' && score !== null && score >= 90) ||
+        (matchFilter === '80%–89%' && score !== null && score >= 80 && score < 90) ||
+        (matchFilter === '70%–79%' && score !== null && score >= 70 && score < 80) ||
+        (matchFilter === 'Below 70%' && score !== null && score < 70) ||
+        (matchFilter === 'Not available' && score == null);
+
+      const matchesSkill =
+        !skillQuery ||
+        application.skills.some((skill) =>
+          normalize(skill).includes(skillQuery),
+        );
+
+      return (
+        matchesSearch &&
+        matchesScreening &&
+        matchesHR &&
+        matchesBusinessUnit &&
+        matchesLocation &&
+        matchesExperience &&
+        matchesMatch &&
+        matchesSkill
+      );
+    });
+
+    return [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case 'oldest':
+          return new Date(a.applied).getTime() - new Date(b.applied).getTime();
+        case 'highest-match':
+          return (b.match ?? -1) - (a.match ?? -1);
+        case 'lowest-match':
+          return (a.match ?? Infinity) - (b.match ?? Infinity);
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'newest':
+        default:
+          return new Date(b.applied).getTime() - new Date(a.applied).getTime();
+      }
+    });
+  }, [
+    vacancyApplications,
+    search,
+    skillFilter,
+    screeningFilter,
+    hrFilter,
+    businessUnitFilter,
+    locationFilter,
+    experienceFilter,
+    matchFilter,
+    sortBy,
+    decisions,
+  ]);
+
+  const selectedApplication =
+    vacancyApplications.find((a) => a.id === selectedId) ?? null;
 
   const requirementList = requirementSets[selectedVacancy] ?? [];
 
-  const runDemoScreening = (application: ScreeningApplication) => {
-    // UI demonstration only. This does not parse a resume or call an AI service.
-    setSimulatedScreenings((current) => ({
-      ...current,
-      [application.id]: application.match ?? 0,
-    }));
+  const activeFilterCount = [
+    screeningFilter !== 'All',
+    hrFilter !== 'All',
+    businessUnitFilter !== 'All',
+    locationFilter !== 'All',
+    experienceFilter !== 'All',
+    matchFilter !== 'All',
+    skillFilter.trim() !== '',
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = activeFilterCount > 0 || search.trim() !== '';
+
+  const clearFilters = () => {
+    setSearch('');
+    setScreeningFilter('All');
+    setHrFilter('All');
+    setBusinessUnitFilter('All');
+    setLocationFilter('All');
+    setExperienceFilter('All');
+    setMatchFilter('All');
+    setSkillFilter('');
   };
 
-  const saveHRDecision = (applicationId: string, decision: HRDecision) => {
+  const handleVacancyChange = (vacancy: string) => {
+    setSelectedVacancy(vacancy);
+    setSelectedId(null);
+    clearFilters();
+    setSortBy('newest');
+  };
+
+  const saveHRDecision = (
+    applicationId: string,
+    decision: HRDecision,
+  ) => {
     setDecisions((current) => ({
       ...current,
       [applicationId]: decision,
     }));
   };
 
-  const getRequirementStatus = (skill: string, skills: string[]) => {
-    const found = skills.some(
-      (candidateSkill) => candidateSkill.toLowerCase() === skill.toLowerCase(),
-    );
-    return found ? 'Listed in profile' : 'Not identified';
-  };
+  const getRequirementStatus = (requirement: string, skills: string[]) =>
+    skills.some((skill) => normalize(skill) === normalize(requirement))
+      ? 'Listed in applicant profile'
+      : 'Not identified in applicant profile';
 
   return (
     <div className="ai-screening-page">
+      {/* SUMMARY CARDS */}
       <section className="screening-kpi-grid">
         <div className="screening-kpi">
           <span className="screening-kpi-icon purple"><FileSearch size={21} /></span>
           <div><small>Applications</small><strong>{vacancyApplications.length}</strong></div>
         </div>
+
         <div className="screening-kpi">
           <span className="screening-kpi-icon green"><CheckCircle2 size={21} /></span>
           <div><small>Screening completed</small><strong>{completedCount}</strong></div>
         </div>
+
         <div className="screening-kpi">
           <span className="screening-kpi-icon orange"><Clock3 size={21} /></span>
           <div><small>Awaiting screening</small><strong>{pendingCount}</strong></div>
         </div>
+
         <div className="screening-kpi">
           <span className="screening-kpi-icon blue"><UserCheck size={21} /></span>
-          <div><small>HR attention</small><strong>{reviewCount}</strong></div>
+          <div><small>Awaiting HR review</small><strong>{reviewCount}</strong></div>
+        </div>
+
+        <div className="screening-kpi screening-kpi-exception">
+          <span className="screening-kpi-icon orange"><AlertTriangle size={21} /></span>
+          <div><small>Screening exceptions</small><strong>{screeningExceptions}</strong></div>
         </div>
       </section>
 
@@ -160,15 +323,13 @@ export default function AIScreening({ applications }: Props) {
           <span className="demo-status"><span /> Demo environment</span>
         </div>
 
+        {/* VACANCY CONTEXT */}
         <div className="screening-controls">
           <label className="screening-vacancy-select">
             <span>Selected vacancy</span>
             <select
               value={selectedVacancy}
-              onChange={(e) => {
-                setSelectedVacancy(e.target.value);
-                setSelectedId(null);
-              }}
+              onChange={(e) => handleVacancyChange(e.target.value)}
             >
               {vacancyNames.map((vacancy) => (
                 <option key={vacancy} value={vacancy}>{vacancy}</option>
@@ -177,53 +338,214 @@ export default function AIScreening({ applications }: Props) {
           </label>
 
           <div className="screening-requirements">
-            <strong>Approved requirements</strong>
+            <strong>Vacancy requirements</strong>
             <div>
               {requirementList.length > 0
                 ? requirementList.map((requirement) => (
-                    <span className="requirement-chip" key={requirement}>{requirement}</span>
+                    <span className="requirement-chip" key={requirement}>
+                      {requirement}
+                    </span>
                   ))
-                : <span className="screening-muted">No sample requirements configured for this vacancy.</span>}
+                : <span className="screening-muted">No requirements configured for this vacancy.</span>}
             </div>
           </div>
         </div>
 
-        <div className="screening-notice">
-          <AlertCircle size={18} />
-          <span>
-            The displayed skills are illustrative extracted-profile data. A listed skill is
-            not proof of competency. HR must verify it against the original resume and
-            supporting evidence before making an assessment.
-          </span>
-        </div>
-
+        {/* APPLICATION QUEUE */}
         <div className="screening-queue-heading">
           <div>
             <h3>Application queue</h3>
-            <span>{filteredApplications.length} application(s) shown</span>
+            <span>
+              Showing {filteredApplications.length} of {vacancyApplications.length} applications
+            </span>
           </div>
-          <div className="screening-queue-filters">
+        </div>
+
+        {/* SEARCH, FILTERS, AND SORT */}
+        <div className="screening-filter-panel">
+          <div className="screening-toolbar">
             <label className="screening-search">
               <Search size={16} />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search applicant..."
+                placeholder="Search applicant, ID, email, or skill..."
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="Clear search"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </label>
-            <label className="screening-filter">
-              <Filter size={15} />
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-                <option value="All">All statuses</option>
-                <option value="Not Started">Not started</option>
-                <option value="Completed">Completed</option>
-                <option value="Requires Review">Requires review</option>
-                <option value="HR Review">HR review</option>
-              </select>
-            </label>
+
+            <div className="screening-toolbar-actions">
+              <button
+                type="button"
+                className={`screening-toolbar-button ${showFilters ? 'active' : ''}`}
+                onClick={() => setShowFilters((current) => !current)}
+                aria-expanded={showFilters}
+              >
+                <SlidersHorizontal size={15} />
+                Filters
+                {activeFilterCount > 0 && (
+                  <span className="screening-filter-count">{activeFilterCount}</span>
+                )}
+              </button>
+
+              <label className="screening-sort-control">
+                <ArrowDownUp size={15} />
+                <span>Sort</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  aria-label="Sort applications"
+                >
+                  <option value="newest">Newest application</option>
+                  <option value="oldest">Oldest application</option>
+                  <option value="highest-match">Highest match score</option>
+                  <option value="lowest-match">Lowest match score</option>
+                  <option value="name">Applicant name</option>
+                </select>
+              </label>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="screening-clear-button"
+                  onClick={clearFilters}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
           </div>
+
+          {showFilters && (
+            <div className="screening-advanced-panel">
+              <div className="screening-advanced-heading">
+                <div>
+                  <strong>Filter applications</strong>
+                  <p>Combine criteria to narrow the application queue.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowFilters(false)}
+                  aria-label="Close filters"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="screening-advanced-grid">
+                <label>
+                  Screening status
+                  <select
+                    value={screeningFilter}
+                    onChange={(e) => setScreeningFilter(e.target.value)}
+                  >
+                    <option value="All">All screening statuses</option>
+                    <option value="Not Started">Not started</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Requires Review">Requires review</option>
+                    <option value="Failed">Failed</option>
+                  </select>
+                </label>
+
+                <label>
+                  HR assessment
+                  <select
+                    value={hrFilter}
+                    onChange={(e) => setHrFilter(e.target.value)}
+                  >
+                    <option value="All">All HR assessments</option>
+                    <option value="Awaiting HR Review">Awaiting HR review</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Proceed to HR Interview">Proceed to HR interview</option>
+                    <option value="Hold for Clarification">Hold for clarification</option>
+                    <option value="Not Proceeding">Not proceeding</option>
+                  </select>
+                </label>
+
+                <label>
+                  Business unit
+                  <select
+                    value={businessUnitFilter}
+                    onChange={(e) => setBusinessUnitFilter(e.target.value)}
+                  >
+                    <option value="All">All business units</option>
+                    {businessUnits.map((unit) => (
+                      <option key={unit} value={unit}>{unit}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Location
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                  >
+                    <option value="All">All locations</option>
+                    {locations.map((location) => (
+                      <option key={location} value={location}>{location}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  Experience
+                  <select
+                    value={experienceFilter}
+                    onChange={(e) => setExperienceFilter(e.target.value)}
+                  >
+                    <option value="All">Any experience</option>
+                    <option value="Less than 2 years">Less than 2 years</option>
+                    <option value="2–4 years">2–4 years</option>
+                    <option value="5–7 years">5–7 years</option>
+                    <option value="8+ years">8+ years</option>
+                  </select>
+                </label>
+
+                <label>
+                  Match score
+                  <select
+                    value={matchFilter}
+                    onChange={(e) => setMatchFilter(e.target.value)}
+                  >
+                    <option value="All">Any match score</option>
+                    <option value="90% and above">90% and above</option>
+                    <option value="80%–89%">80%–89%</option>
+                    <option value="70%–79%">70%–79%</option>
+                    <option value="Below 70%">Below 70%</option>
+                    <option value="Not available">Not available</option>
+                  </select>
+                </label>
+
+                <label className="screening-skill-filter">
+                  Skill or qualification
+                  <input
+                    value={skillFilter}
+                    onChange={(e) => setSkillFilter(e.target.value)}
+                    placeholder="e.g. Java, SQL, React"
+                  />
+                </label>
+              </div>
+
+              {activeFilterCount > 0 && (
+                <div className="screening-filter-footer">
+                  <span>{activeFilterCount} active filter(s)</span>
+                  <button type="button" onClick={clearFilters}>Clear all filters</button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
+        {/* APPLICATION TABLE */}
         <div className="screening-table-wrap">
           <table className="screening-table">
             <thead>
@@ -238,10 +560,7 @@ export default function AIScreening({ applications }: Props) {
             </thead>
             <tbody>
               {filteredApplications.map((application) => {
-                const isSimulated = simulatedScreenings[application.id] !== undefined;
-                const score = isSimulated
-                  ? simulatedScreenings[application.id]
-                  : application.match;
+                const score = application.match;
 
                 return (
                   <tr key={application.id}>
@@ -251,24 +570,31 @@ export default function AIScreening({ applications }: Props) {
                     </td>
                     <td>{application.experience}</td>
                     <td>
-                      {score === null
+                      {score == null
                         ? <span className="screening-muted">Not available</span>
-                        : <strong className={`screening-score ${score >= 85 ? 'high' : score >= 70 ? 'medium' : 'low'}`}>{score}%</strong>}
+                        : (
+                          <strong className={`screening-score ${
+                            score >= 85 ? 'high' : score >= 70 ? 'medium' : 'low'
+                          }`}>
+                            {score}%
+                          </strong>
+                        )}
                     </td>
                     <td>
                       <span className={`screening-status ${
-                        isSimulated || application.screening === 'Completed'
+                        application.screening === 'Completed'
                           ? 'complete'
-                          : application.screening === 'Requires Review'
+                          : application.screening === 'Requires Review' ||
+                              application.screening === 'Failed'
                             ? 'attention'
                             : 'pending'
                       }`}>
-                        {isSimulated ? 'Demo completed' : application.screening}
+                        {application.screening}
                       </span>
                     </td>
                     <td>
                       <span className="screening-hr-status">
-                        {decisions[application.id] ?? 'Pending'}
+                        {getHRDecision(application)}
                       </span>
                     </td>
                     <td>
@@ -282,16 +608,25 @@ export default function AIScreening({ applications }: Props) {
                   </tr>
                 );
               })}
+
               {filteredApplications.length === 0 && (
-                <tr><td colSpan={6} className="screening-empty">No applications match this vacancy and filter.</td></tr>
+                <tr>
+                  <td colSpan={6} className="screening-empty">
+                    No applications match the selected criteria.
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
         </div>
       </section>
 
+      {/* APPLICANT REVIEW PANEL */}
       {selectedApplication && (
-        <div className="screening-detail-backdrop" onMouseDown={() => setSelectedId(null)}>
+        <div
+          className="screening-detail-backdrop"
+          onMouseDown={() => setSelectedId(null)}
+        >
           <section
             className="screening-detail-panel"
             role="dialog"
@@ -305,7 +640,11 @@ export default function AIScreening({ applications }: Props) {
                 <h2 id="screening-detail-title">{selectedApplication.name}</h2>
                 <p>{selectedApplication.email}</p>
               </div>
-              <button className="screening-close-button" onClick={() => setSelectedId(null)} aria-label="Close review">
+              <button
+                className="screening-close-button"
+                onClick={() => setSelectedId(null)}
+                aria-label="Close review"
+              >
                 <X size={20} />
               </button>
             </div>
@@ -313,23 +652,52 @@ export default function AIScreening({ applications }: Props) {
             <div className="screening-detail-meta">
               <div><small>Vacancy</small><strong>{selectedApplication.vacancy}</strong></div>
               <div><small>Business unit</small><strong>{selectedApplication.businessUnit}</strong></div>
-              <div><small>Location</small><strong>{selectedApplication.location}</strong></div>
+              <div><small>Location</small><strong>{selectedApplication.location || selectedApplication.branch}</strong></div>
               <div><small>Experience</small><strong>{selectedApplication.experience}</strong></div>
             </div>
 
             <div className="screening-detail-section">
               <div className="screening-detail-section-heading">
-                <h3>Requirement assessment</h3>
-                <span>Profile data comparison</span>
+                <h3>Resume document</h3>
+                <span>Google Drive integration pending</span>
               </div>
+              <div className="screening-requirement-row">
+                <div>
+                  <strong>
+                    <FileText size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 7 }} />
+                    Original resume
+                  </strong>
+                  <small>Resume retrieval will use the application's associated document reference.</small>
+                </div>
+                <span className="not-found">Not connected</span>
+              </div>
+              <button className="secondary-button" type="button" disabled>
+                Open original resume
+              </button>
+            </div>
+
+            <div className="screening-detail-section">
+              <div className="screening-detail-section-heading">
+                <h3>Requirement assessment</h3>
+                <span>Applicant profile comparison</span>
+              </div>
+
               {requirementList.length > 0 ? (
                 <div className="screening-requirement-list">
                   {requirementList.map((requirement) => {
-                    const status = getRequirementStatus(requirement, selectedApplication.skills);
+                    const status = getRequirementStatus(
+                      requirement,
+                      selectedApplication.skills,
+                    );
+                    const found = status === 'Listed in applicant profile';
+
                     return (
                       <div className="screening-requirement-row" key={requirement}>
-                        <div><strong>{requirement}</strong><small>Required vacancy skill</small></div>
-                        <span className={status === 'Listed in profile' ? 'found' : 'not-found'}>
+                        <div>
+                          <strong>{requirement}</strong>
+                          <small>Vacancy requirement</small>
+                        </div>
+                        <span className={found ? 'found' : 'not-found'}>
                           {status}
                         </span>
                       </div>
@@ -337,28 +705,32 @@ export default function AIScreening({ applications }: Props) {
                   })}
                 </div>
               ) : (
-                <p className="screening-muted">No requirement list is configured for this vacancy.</p>
+                <p className="screening-muted">No requirements configured for this vacancy.</p>
               )}
               <p className="screening-evidence-note">
-                This prototype only checks whether a skill appears in the sample profile.
-                It does not show resume quotations, validate proficiency, or confirm work history.
-                Those checks require the original document and a future document-processing service.
+                A listed skill is not proof of competency. HR should verify the
+                qualification against the original resume and supporting evidence.
               </p>
             </div>
 
             <div className="screening-detail-section">
               <h3>Applicant skills on record</h3>
               <div className="screening-skill-tags">
-                {selectedApplication.skills.map((skill) => <span key={skill}>{skill}</span>)}
+                {selectedApplication.skills.length > 0
+                  ? selectedApplication.skills.map((skill) => (
+                    <span key={skill}>{skill}</span>
+                  ))
+                  : <span className="screening-muted">No skills recorded.</span>}
               </div>
             </div>
 
             <div className="screening-detail-section">
               <h3>HR assessment</h3>
+
               <label className="screening-hr-label">
                 Assessment decision
                 <select
-                  value={decisions[selectedApplication.id] ?? 'Pending'}
+                  value={getHRDecision(selectedApplication)}
                   onChange={(e) => saveHRDecision(
                     selectedApplication.id,
                     e.target.value as HRDecision,
@@ -370,6 +742,7 @@ export default function AIScreening({ applications }: Props) {
                   <option>Not Proceeding</option>
                 </select>
               </label>
+
               <label className="screening-hr-label">
                 HR notes
                 <textarea
@@ -382,23 +755,20 @@ export default function AIScreening({ applications }: Props) {
                   placeholder="Record evidence reviewed, gaps, questions, or follow-up actions..."
                 />
               </label>
+
               <p className="screening-evidence-note">
-                HR decisions and notes are held in local component state for this demo only.
-                They are not saved to a database.
+                HR decisions and notes are held in local component state and
+                are not yet saved to the database.
               </p>
             </div>
 
             <div className="screening-detail-actions">
-              <button className="secondary-button" onClick={() => setSelectedId(null)}>Close</button>
-              {selectedApplication.screening !== 'Completed' &&
-                simulatedScreenings[selectedApplication.id] === undefined && (
-                  <button
-                    className="primary-button"
-                    onClick={() => runDemoScreening(selectedApplication)}
-                  >
-                    <Sparkles size={16} /> Run demo screening
-                  </button>
-                )}
+              <button
+                className="secondary-button"
+                onClick={() => setSelectedId(null)}
+              >
+                Close
+              </button>
             </div>
           </section>
         </div>
