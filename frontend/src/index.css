@@ -3132,3 +3132,92 @@
 .activity-log-back {
   gap: 7px;
 }
+
+
+/* Vacancy Details workspace - isolated styles */
+.vacancy-details-page{padding:8px 0 24px}
+.vacancy-details-back-row{display:flex;align-items:center;margin-bottom:14px}
+.vacancy-details-card{padding-bottom:22px}
+.vacancy-details-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:24px 25px 19px;border-bottom:1px solid #edf0f4}
+.vacancy-details-eyebrow{font-size:10px;letter-spacing:1px;font-weight:800;color:#398db0}
+.vacancy-details-header h2{margin:7px 0 5px;font-size:24px;letter-spacing:-.6px;color:#20243e}
+.vacancy-details-header p{margin:0;color:#77788b;font-size:12px}
+.vacancy-details-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:17px 25px}
+.vacancy-details-summary>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:13px;background:#f8fafc;border:1px solid #e8edf2;border-radius:10px}
+.vacancy-details-summary span,.vacancy-details-info-grid span{font-size:10px;color:#777b90}
+.vacancy-details-summary strong{font-size:13px;color:#292d45;overflow-wrap:anywhere}
+.vacancy-details-tabs{display:flex;gap:5px;overflow-x:auto;padding:0 25px;border-bottom:1px solid #e9edf2}
+.vacancy-details-tabs button{flex:none;border:0;border-bottom:2px solid transparent;background:transparent;padding:13px 12px;color:#687084;font:600 11px Inter;cursor:pointer}
+.vacancy-details-tabs button.active{color:#30369f;border-bottom-color:#398db0}
+.vacancy-details-section{padding:22px 25px 4px}
+.vacancy-details-section-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}
+.vacancy-details-section-heading h3{margin:0 0 5px;font-size:16px;color:#252840}
+.vacancy-details-section-heading p{margin:0;color:#818397;font-size:11px;line-height:1.5}
+.vacancy-details-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#e9edf2;border:1px solid #e9edf2;border-radius:10px;overflow:hidden}
+.vacancy-details-info-grid>div{display:flex;flex-direction:column;gap:6px;padding:14px;background:#fff;min-width:0}
+.vacancy-details-info-grid strong{font-size:12px;color:#292d45;overflow-wrap:anywhere}
+.vacancy-details-note{margin-top:15px;padding:12px 14px;border:1px solid #dceaf1;border-radius:9px;background:#f3f8fb;color:#456477;font-size:11px;line-height:1.55}
+.vacancy-details-empty{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:25px;text-align:center;border:1px dashed #d8e0e9;border-radius:10px;color:#788194}
+.vacancy-details-empty svg{color:#398db0}
+.vacancy-details-empty strong{font-size:12px;color:#394258}
+.vacancy-details-empty span{max-width:500px;font-size:11px;line-height:1.55}
+.vacancy-weight-total{font-size:11px;font-weight:700;padding:7px 10px;border-radius:20px;white-space:nowrap}
+.vacancy-weight-total.valid{background:#eaf8ef;color:#197d42}
+.vacancy-weight-total.invalid{background:#fff2e8;color:#a45a1b}
+.vacancy-weight-list{display:flex;flex-direction:column;gap:9px;margin-top:16px;max-width:560px}
+.vacancy-weight-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:10px 12px;border:1px solid #e8edf2;border-radius:9px;color:#3e465a;font-size:11px}
+.vacancy-weight-row>div{display:flex;align-items:center;gap:7px}
+.vacancy-weight-row input{width:75px;height:34px;border:1px solid #dfe3ec;border-radius:7px;padding:0 8px;font:12px Inter;color:#25283d}
+.vacancy-weight-row b{font-size:11px;color:#6e7586}
+.vacancy-weight-validation{margin-top:12px;color:#596477;font-size:11px}
+.vacancy-details-footnote{margin:10px 0 0;color:#8a8fa0;font-size:10px}
+.vacancy-details-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.vacancy-details-form-grid label{display:flex;flex-direction:column;gap:7px;color:#4a4d63;font-size:11px;font-weight:650}
+.vacancy-details-form-grid input,.vacancy-details-form-grid textarea{width:100%;border:1px solid #dfe3ec;border-radius:8px;padding:10px 11px;font:12px Inter;color:#25283d;outline:none}
+.vacancy-details-form-grid input{height:40px}
+.vacancy-details-form-grid textarea{resize:vertical}
+.vacancy-details-form-grid input:focus,.vacancy-details-form-grid textarea:focus{border-color:#398db0;box-shadow:0 0 0 3px #398db01a}
+.vacancy-details-form-grid .full-width{grid-column:1/-1}
+@media(max-width:700px){.vacancy-details-header{padding:18px 15px}.vacancy-details-summary{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px 15px}.vacancy-details-tabs{padding:0 12px}.vacancy-details-section{padding:18px 15px 3px}.vacancy-details-info-grid{grid-template-columns:1fr}.vacancy-details-form-grid{grid-template-columns:1fr}.vacancy-details-form-grid .full-width{grid-column:auto}.vacancy-details-section-heading{align-items:flex-start;flex-direction:column}}
+
+/* Evaluation setup confirmation controls */
+.vacancy-details-confirm-checklist {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: 12px;
+  background: var(--surface-subtle, #f8fafc);
+}
+.vacancy-details-confirm-checklist > strong {
+  color: var(--text-primary, #1e293b);
+  margin-bottom: 2px;
+}
+.vacancy-details-confirm-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary, #475569);
+  cursor: pointer;
+}
+.vacancy-details-confirm-checklist input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+.vacancy-details-confirm-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 20px;
+}
+.vacancy-details-confirm-actions > span {
+  color: var(--text-secondary, #64748b);
+  font-size: 13px;
+}
+.vacancy-details-confirm-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

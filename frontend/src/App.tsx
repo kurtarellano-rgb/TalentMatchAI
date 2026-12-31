@@ -516,6 +516,23 @@ function HelpTip({ text }: { text: string }) {
   return <span className="help-tip" tabIndex={0} aria-label={text}><Info size={14} /><span className="help-tip-popover" role="tooltip">{text}</span></span>;
 }
 
+
+type VacancyRecord = {
+  id: string;
+  title: string;
+  businessUnit: string;
+  location: string;
+  applicantCount: number;
+  status: string;
+  seniority: string;
+};
+
+const vacancyRecords: VacancyRecord[] = [
+  { id: 'VAC-DEMO-001', title: 'Software QA Engineer', businessUnit: 'Quality Engineering', location: 'Cebu', applicantCount: 48, status: 'Open', seniority: 'Not available' },
+  { id: 'VAC-DEMO-002', title: 'Technical Support Engineer', businessUnit: 'IT Operations', location: 'Cebu', applicantCount: 37, status: 'Open', seniority: 'Not available' },
+  { id: 'VAC-DEMO-003', title: 'Backend Developer', businessUnit: 'Technology', location: 'Makati', applicantCount: 29, status: 'Open', seniority: 'Not available' },
+];
+
 function PagePlaceholder({
   page, query, setQuery, onAction, onCreateVacancy,
 }: {
@@ -528,6 +545,7 @@ function PagePlaceholder({
   const [vacancyFilter, setVacancyFilter] = useState('All vacancies');
   const [applicantView, setApplicantView] = useState<'applications' | 'database'>('applications');
   const [selected, setSelected] = useState<ApplicationRecord | null>(null);
+  const [selectedVacancy, setSelectedVacancy] = useState<VacancyRecord | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadVacancy, setUploadVacancy] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -722,6 +740,15 @@ function PagePlaceholder({
     resetAdvanced();
   };
 
+  if (isVacancies && selectedVacancy) {
+    return (
+      <VacancyDetails
+        vacancy={selectedVacancy}
+        onBack={() => setSelectedVacancy(null)}
+      />
+    );
+  }
+
   return (
     <div className="placeholder-page">
       {isApplicants && <div className="applicant-view-tabs" role="tablist" aria-label="Applicant views">
@@ -830,8 +857,16 @@ function PagePlaceholder({
         <div className="page-toolbar applicant-toolbar">
           <div className="search-box"><Search size={18} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder={isVacancies ? 'Search vacancies...' : 'Search records...'} /></div>
           <div className="toolbar-actions">
-            <select aria-label="Filter records" value={filter} onChange={e => setFilter(e.target.value)}>
-              <option>All</option><option>In Progress</option><option>For Review</option><option>Completed</option>
+            <select aria-label={isVacancies ? "Filter vacancies by status" : "Filter records"} value={filter} onChange={e => setFilter(e.target.value)}>
+              {isVacancies ? <>
+                <option value="All">All statuses</option>
+                <option value="Open">Open</option>
+                <option value="On Hold">On Hold</option>
+                <option value="Closed">Closed</option>
+                <option value="Draft">Draft</option>
+              </> : <>
+                <option>All</option><option>In Progress</option><option>For Review</option><option>Completed</option>
+              </>}
             </select>
             {isVacancies && <button type="button" className="primary-button" onClick={onCreateVacancy}><Plus size={15} /> Create Job Vacancy</button>}
           </div>
@@ -883,13 +918,172 @@ function PagePlaceholder({
           {profiles.length === 0 && <div className="empty-state">No applicant profiles match your search and filters.</div>}
         </div>}
 
-        {!isApplicants && <div className="data-table"><div className="data-head"><span>{isVacancies ? 'Position' : 'Record'}</span><span>Related information</span><span>Status</span><span>Action</span></div>{(isVacancies ? ['Software QA Engineer', 'Technical Support Engineer', 'Backend Developer'] : ['Resume extraction', 'Requirement matching', 'HR verification']).map((r, i) => <div className="data-row" key={r}><strong>{r}</strong><span>{isVacancies ? `${[48, 37, 29][i]} applications | ${['Cebu', 'Cebu', 'Makati'][i]}` : ['7 completed today', '3 awaiting HR review', '2 documents flagged'][i]}</span><span><em className={`status-pill ${i === 1 ? 'review' : 'active-status'}`}>{isVacancies ? 'Open' : ['Completed', 'For Review', 'In Progress'][i]}</em></span><button className="row-action" onClick={() => onAction(`View ${r}`)}>View details <ArrowRight size={14} /></button></div>)}</div>}
+        {!isApplicants && <div className="data-table"><div className="data-head"><span>{isVacancies ? 'Position' : 'Record'}</span><span>Related information</span><span>Status</span><span>Action</span></div>{(isVacancies ? vacancyRecords.filter(v => (filter === 'All' || v.status === filter) && `${v.title} ${v.businessUnit} ${v.location}`.toLowerCase().includes(query.toLowerCase())) : ['Resume extraction', 'Requirement matching', 'HR verification']).map((r, i) => { const vacancy = isVacancies ? r as VacancyRecord : null; const label = vacancy ? vacancy.title : r as string; return <div className="data-row" key={vacancy ? vacancy.id : label}><strong>{label}</strong><span>{vacancy ? `${vacancy.applicantCount} applications | ${vacancy.location}` : ['7 completed today', '3 awaiting HR review', '2 documents flagged'][i]}</span><span><em className={`status-pill ${vacancy ? statusClass(vacancy.status) : i === 1 ? 'review' : 'active-status'}`}>{vacancy ? vacancy.status : ['Completed', 'For Review', 'In Progress'][i]}</em></span><button className="row-action" onClick={() => vacancy ? setSelectedVacancy(vacancy) : onAction(`View ${label}`)}>View details <ArrowRight size={14} /></button></div>; })}{isVacancies && vacancyRecords.filter(v => (filter === 'All' || v.status === filter) && `${v.title} ${v.businessUnit} ${v.location}`.toLowerCase().includes(query.toLowerCase())).length === 0 && <div className="empty-state">No vacancies match the selected status and search.</div>}</div>}
       </div>
       <p className="demo-note">Illustrative sample records for frontend validation. No live applicant data or backend connection is used.</p>
 
       {selected && <div className="modal-backdrop" onMouseDown={() => setSelected(null)}><div className="modal applicant-detail-modal" onMouseDown={e => e.stopPropagation()}><div className="modal-heading"><div><span className="detail-eyebrow">{selected.id} | {selected.applicantId}</span><h2>{selected.name}</h2></div><button onClick={() => setSelected(null)} aria-label="Close"><X size={20}/></button></div><p className="detail-email">{selected.email} | {selected.location} | {selected.branch} | {selected.experience} experience</p><div className="detail-section"><h3>Application</h3><strong>{selected.vacancy}</strong><span>{selected.businessUnit} | Applied {selected.applied}</span></div><div className="detail-metrics"><div><small>Vacancy match score</small><strong>{selected.match === null ? 'Not available' : `${selected.match}%`}</strong></div><div><small>Screening status</small><strong>{selected.screening}</strong></div><div><small>HR application status</small><strong>{selected.status}</strong></div></div><div className="detail-section"><h3>Extracted skills (illustrative)</h3><div className="detail-skills">{selected.skills.map(skill => <i key={skill}>{skill}</i>)}</div></div><div className="notice">Vacancy Match Score reflects alignment with this vacancy's criteria. It is not a hiring probability. HR must verify source evidence and make recruitment decisions.</div><div className="modal-footer"><button className="secondary-button" onClick={() => setSelected(null)}>Close</button></div></div></div>}
 
       {uploadOpen && <div className="modal-backdrop" onMouseDown={() => setUploadOpen(false)}><div className="modal upload-workflow-modal" onMouseDown={e => e.stopPropagation()}><div className="modal-heading"><div><span className="detail-eyebrow">APPLICANT INTAKE</span><h2>Upload Resumes</h2></div><button onClick={() => setUploadOpen(false)} aria-label="Close"><X size={20}/></button></div><p>Select the vacancy first so each resume can be screened against the correct approved requirements.</p><label className="field-label">Target vacancy <select value={uploadVacancy} onChange={e => { setUploadVacancy(e.target.value); setUploadReviewed(false); }}><option value="">Select a vacancy</option>{vacancyOptions.map(v => <option key={v} value={v}>{v}</option>)}</select></label><label className="upload-drop"><FileUp size={30}/><strong>Select applicant resumes</strong><span>PDF or DOCX | Multiple files supported | Frontend demo only</span><input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple onChange={e => { setFiles(Array.from(e.target.files || [])); setUploadReviewed(false); }}/></label>{files.length > 0 && <div className="selected-files"><strong>{files.length} file(s) selected</strong>{files.map((f, i) => <span key={`${f.name}-${i}`}><FileSearch size={14}/>{f.name}<small>{(f.size / 1024 / 1024).toFixed(2)} MB</small></span>)}</div>}{uploadReviewed && <div className="notice"><CheckCircle2 size={18}/>Demo validation complete. {files.length} file(s) are staged for {uploadVacancy.split(' - ')[0]}. No files have been uploaded or screened.</div>}<div className="modal-footer"><button className="secondary-button" onClick={() => setUploadOpen(false)}>Cancel</button><button className="primary-button" disabled={!uploadVacancy || files.length === 0} onClick={() => setUploadReviewed(true)}>Review upload</button></div></div></div>}
+    </div>
+  );
+}
+
+
+function VacancyDetails({
+  vacancy,
+  onBack,
+}: {
+  vacancy: VacancyRecord;
+  onBack: () => void;
+}) {
+  const [activeTab, setActiveTab] = useState<'Overview' | 'Requirements' | 'Evaluation Criteria' | 'Evaluation Setup Confirmation'>('Overview');
+  const [weights, setWeights] = useState([
+    { name: 'Technical Skills', value: 40 },
+    { name: 'Relevant Experience', value: 30 },
+    { name: 'Education', value: 20 },
+    { name: 'Certifications', value: 10 },
+  ]);
+  const [hrReviewer, setHrReviewer] = useState('');
+  const [managerApprover, setManagerApprover] = useState('');
+  const [approvalNote, setApprovalNote] = useState('');
+  const [requirementsReviewed, setRequirementsReviewed] = useState(false);
+  const [weightsReviewed, setWeightsReviewed] = useState(false);
+  const [managerConfirmed, setManagerConfirmed] = useState(false);
+  const [setupConfirmed, setSetupConfirmed] = useState(false);
+  const [confirmedAt, setConfirmedAt] = useState<string | null>(null);
+  const totalWeight = weights.reduce((total, item) => total + item.value, 0);
+
+  const updateWeight = (index: number, value: string) => {
+    const numericValue = value === '' ? 0 : Number(value);
+    setWeights(current => current.map((item, i) =>
+      i === index ? { ...item, value: Number.isFinite(numericValue) ? numericValue : 0 } : item
+    ));
+    setSetupConfirmed(false);
+    setConfirmedAt(null);
+  };
+
+  return (
+    <div className="vacancy-details-page">
+      <div className="vacancy-details-back-row">
+        <button type="button" className="secondary-button" onClick={onBack}>
+          <ArrowLeft size={15} /> Back to Job Vacancies
+        </button>
+      </div>
+
+      <section className="panel vacancy-details-card">
+        <div className="vacancy-details-header">
+          <div>
+            <span className="vacancy-details-eyebrow">{vacancy.id} · VACANCY DETAILS</span>
+            <h2>{vacancy.title}</h2>
+            <p>{vacancy.businessUnit} · {vacancy.location}</p>
+          </div>
+          <span className="status-pill active-status">{vacancy.status}</span>
+        </div>
+
+        <div className="vacancy-details-summary">
+          <div><span>Applicants</span><strong>{vacancy.applicantCount}</strong></div>
+          <div><span>Business Unit</span><strong>{vacancy.businessUnit}</strong></div>
+          <div><span>Location</span><strong>{vacancy.location}</strong></div>
+          <div><span>Seniority</span><strong>{vacancy.seniority}</strong></div>
+        </div>
+
+        <nav className="vacancy-details-tabs" aria-label="Vacancy detail sections">
+          {(['Overview', 'Requirements', 'Evaluation Criteria', 'Evaluation Setup Confirmation'] as const).map(tab => (
+            <button
+              type="button"
+              key={tab}
+              className={activeTab === tab ? 'active' : ''}
+              onClick={() => setActiveTab(tab)}
+            >
+              {tab}
+            </button>
+          ))}
+        </nav>
+
+        {activeTab === 'Overview' && (
+          <div className="vacancy-details-section">
+            <div className="vacancy-details-section-heading">
+              <div><h3>Vacancy Overview</h3><p>Key information currently available for this vacancy.</p></div>
+            </div>
+            <div className="vacancy-details-info-grid">
+              <div><span>Vacancy ID</span><strong>{vacancy.id}</strong></div>
+              <div><span>Position Title</span><strong>{vacancy.title}</strong></div>
+              <div><span>Business Unit</span><strong>{vacancy.businessUnit}</strong></div>
+              <div><span>Location Assignment</span><strong>{vacancy.location}</strong></div>
+              <div><span>Vacancy Status</span><strong>{vacancy.status}</strong></div>
+              <div><span>Number of Applications</span><strong>{vacancy.applicantCount}</strong></div>
+            </div>
+            <div className="vacancy-details-note">
+              The current Job Vacancies list uses sample records. The approved RRF and full registration fields are not yet connected to this details view.
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'Requirements' && (
+          <div className="vacancy-details-section">
+            <div className="vacancy-details-section-heading">
+              <div><h3>Vacancy Requirements</h3><p>Mandatory qualifications and preferred qualifications from the approved RRF.</p></div>
+            </div>
+            <div className="vacancy-details-empty">
+              <FileSearch size={24} />
+              <strong>No RRF requirements are available in this sample record.</strong>
+              <span>Once vacancy registration is connected to persistent data, the requirements entered during registration can be reviewed here.</span>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'Evaluation Criteria' && (
+          <div className="vacancy-details-section">
+            <div className="vacancy-details-section-heading">
+              <div><h3>Evaluation Criteria Configuration</h3><p>Set the contribution of each evaluation category for this vacancy.</p></div>
+              <span className={`vacancy-weight-total ${totalWeight === 100 ? 'valid' : 'invalid'}`}>Total: {totalWeight}%</span>
+            </div>
+            <div className="vacancy-details-note">
+              These are illustrative starting weights only. Review the categories and weights with the hiring manager, then record confirmation in the Evaluation Setup Confirmation tab. Mandatory requirements should be assessed separately from the weighted score.
+            </div>
+            <div className="vacancy-weight-list">
+              {weights.map((item, index) => (
+                <label className="vacancy-weight-row" key={item.name}>
+                  <span>{item.name}</span>
+                  <div><input type="number" min="0" max="100" value={item.value} onChange={event => updateWeight(index, event.target.value)} /><b>%</b></div>
+                </label>
+              ))}
+            </div>
+            <div className="vacancy-weight-validation">
+              {totalWeight === 100 ? 'The category weights total 100%.' : 'Adjust the category weights so the total equals 100% before confirming the evaluation setup.'}
+            </div>
+            <p className="vacancy-details-footnote">Changes are held in this browser view only and are not saved to the backend.</p>
+          </div>
+        )}
+
+        {activeTab === 'Evaluation Setup Confirmation' && (
+          <div className="vacancy-details-section">
+            <div className="vacancy-details-section-heading">
+              <div><h3>Evaluation Setup Confirmation</h3><p>Confirm that the screening requirements and evaluation criteria reflect the approved RRF and agreed hiring expectations.</p></div>
+              <span className={`vacancy-weight-total ${setupConfirmed ? 'valid' : 'invalid'}`}>{setupConfirmed ? 'Confirmed' : 'Pending Confirmation'}</span>
+            </div>
+            <div className="vacancy-details-note">The original RRF approval is not repeated here. This confirmation covers only the requirements and scoring methodology KensAI will use to assist HR in assessing applicants.</div>
+            <div className="vacancy-details-confirm-checklist">
+              <strong>Confirmation checklist</strong>
+              <label><input type="checkbox" checked={requirementsReviewed} onChange={event => { setRequirementsReviewed(event.target.checked); setSetupConfirmed(false); setConfirmedAt(null); }} /> Requirements reflect the approved RRF.</label>
+              <label><input type="checkbox" checked={weightsReviewed} onChange={event => { setWeightsReviewed(event.target.checked); setSetupConfirmed(false); setConfirmedAt(null); }} /> Evaluation categories and weights have been reviewed.</label>
+              <label><input type="checkbox" checked={managerConfirmed} onChange={event => { setManagerConfirmed(event.target.checked); setSetupConfirmed(false); setConfirmedAt(null); }} /> Hiring manager has confirmed the evaluation methodology.</label>
+            </div>
+            <div className="vacancy-details-form-grid">
+              <label>HR Reviewer<input value={hrReviewer} onChange={event => { setHrReviewer(event.target.value); setSetupConfirmed(false); setConfirmedAt(null); }} placeholder="Enter HR reviewer name" /></label>
+              <label>Hiring Manager / Evaluator<input value={managerApprover} onChange={event => { setManagerApprover(event.target.value); setSetupConfirmed(false); setConfirmedAt(null); }} placeholder="Enter hiring manager name" /></label>
+              <label className="full-width">Review Notes (optional)<textarea rows={4} value={approvalNote} onChange={event => { setApprovalNote(event.target.value); setSetupConfirmed(false); setConfirmedAt(null); }} placeholder="Record agreements, clarifications, or changes." /></label>
+            </div>
+            {setupConfirmed && confirmedAt && <div className="vacancy-details-note">Evaluation setup confirmed in this browser session on {confirmedAt}. This is a frontend demonstration; the confirmation is not saved to the backend.</div>}
+            <div className="vacancy-details-confirm-actions">
+              <button type="button" className="primary-button" disabled={!requirementsReviewed || !weightsReviewed || !managerConfirmed || !hrReviewer.trim() || !managerApprover.trim() || totalWeight !== 100} onClick={() => { setSetupConfirmed(true); setConfirmedAt(new Date().toLocaleString()); }}>Confirm Evaluation Setup</button>
+              {!setupConfirmed && <span>Complete the checklist, enter both names, and ensure the evaluation weights total 100%.</span>}
+            </div>
+            <p className="vacancy-details-footnote">Prototype behavior: confirmation changes the status in this browser view only. It does not persist a record or enable the actual AI screening workflow.</p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
